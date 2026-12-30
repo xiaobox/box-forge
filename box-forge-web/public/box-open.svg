@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FF8998"/>
+      <stop offset=".42" stop-color="#FF394F"/>
+      <stop offset=".67" stop-color="#FF7A8A"/>
+      <stop offset="1" stop-color="#D91F35"/>
+    </linearGradient>
+    <linearGradient id="face" x2="0" y2="1">
+      <stop stop-color="#FF324C" stop-opacity=".3"/>
+      <stop offset=".5" stop-color="#D91F35" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#FF324C" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#FF1835" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FF314C" stop-opacity=".45"/>
+    </linearGradient>
+    <radialGradient id="heart">
+      <stop stop-color="#FF8C97" stop-opacity=".85"/>
+      <stop offset=".24" stop-color="#FF1838" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#D91F35" stop-opacity="0"/>
+    </radialGradient>
+    <path id="spark" d="M0 -36 Q5 -5 36 0 Q5 5 0 36 Q-5 5 -36 0 Q-5 -5 0 -36Z"/>
+    <path id="rim" d="M140 317 320 227 500 317 320 407Z"/>
+  </defs>
+
+  <!-- Faint isometric construction lines and the shadow of the suspended box. -->
+  <g stroke="#FF3B51">
+    <path opacity=".18" d="m44 269 552 276M44 545l552-276M44 365l488 244M108 609l488-244"/>
+    <path opacity=".32" d="m104 498 216 108 216-108-216-108Z"/>
+    <path opacity=".46" stroke-dasharray="2 7" d="M140 106v429M500 106v429M320 12v615"/>
+    <path opacity=".22" d="M78 176 359 36m-78 0 281 140M75 103l245 123 245-123"/>
+  </g>
+  <ellipse cx="320" cy="460" rx="250" ry="118" fill="url(#heart)" opacity=".29"/>
+  <path d="M140 497 320 407 500 497M320 407V227" stroke="#FF5266" stroke-opacity=".22" stroke-dasharray="3 5"/>
+  <path d="M140 317 320 407V587L140 497Z" fill="url(#face)" stroke="url(#edge)" stroke-width="1.7"/>
+  <path d="M500 317 320 407V587L500 497Z" fill="url(#face)" stroke="url(#edge)" stroke-width="1.7" opacity=".72"/>
+  <path d="M149 333 311 414V573L149 492ZM491 333 329 414V573L491 492Z" stroke="#FF5065" stroke-opacity=".34"/>
+  <path d="M140 343 320 433 500 343M140 470 320 560 500 470" stroke="#FF5065" stroke-opacity=".16"/>
+  <use href="#rim" fill="url(#heart)" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M163 317 320 239 477 317 320 395Z" stroke="#FF6F81" stroke-opacity=".56"/>
+
+  <!-- Light rising from the opening. -->
+  <path d="M140 147 320 237V407L140 317Z" fill="url(#light)"/>
+  <path d="M500 147 320 237V407L500 317Z" fill="url(#light)"/>
+  <path d="M201 178v170m56-141v169m126-169v169m56-198v170" stroke="url(#light)" stroke-opacity=".72"/>
+  <path d="M140 317 320 407 500 317" stroke="#FFB5BF" stroke-width="2"/>
+  <path d="M320 407V587" stroke="url(#edge)" stroke-width="2"/>
+  <circle cx="320" cy="305" r="145" fill="url(#heart)"/>
+  <use href="#spark" transform="translate(320 305) scale(1.25)" fill="#FFE4E8" stroke="#FF7A8A"/>
+  <g fill="#FF7A8A">
+    <use href="#spark" transform="translate(240 282) scale(.21)"/>
+    <use href="#spark" transform="translate(399 243) scale(.28)"/>
+    <use href="#spark" transform="translate(421 321) scale(.13)"/>
+    <circle cx="267" cy="334" r="2"/>
+    <circle cx="375" cy="281" r="2"/>
+    <circle cx="192" cy="246" r="1.6"/>
+  </g>
+
+  <!-- The lid carries the negative-space star of the app mark. -->
+  <path d="M140 138 320 228 500 138V154L320 244 140 154Z" stroke="url(#edge)" stroke-width="1.5" fill="url(#face)"/>
+  <path d="M140 138 320 48 500 138 320 228Z
+    M320 75 Q333 126 403 138 Q333 150 320 201 Q307 150 237 138 Q307 126 320 75Z"
+    fill="url(#face)" fill-rule="evenodd" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M164 138 320 60 476 138 320 216Z" stroke="#FF697B" stroke-opacity=".42"/>
+  <path d="M140 138 320 228 500 138M320 228V244" stroke="#FF8998" stroke-width="1.8"/>
+  <g fill="#FFA7B1">
+    <circle cx="140" cy="138" r="3"/>
+    <circle cx="500" cy="138" r="3"/>
+    <circle cx="140" cy="317" r="3"/>
+    <circle cx="500" cy="317" r="3"/>
+    <circle cx="320" cy="407" r="3"/>
+  </g>
+</svg>

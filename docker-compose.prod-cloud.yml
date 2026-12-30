@@ -1,0 +1,374 @@
+# 生产环境使用外部 PostgreSQL（含 pgvector）、Redis 和 S3 兼容存储。
+
+x-app-env: &app-env
+  BOX_FORGE_DATABASE_URL: ${BOX_FORGE_DATABASE_URL:?BOX_FORGE_DATABASE_URL 必填}
+  BOX_FORGE_REDIS_URL: ${BOX_FORGE_REDIS_URL:?BOX_FORGE_REDIS_URL 必填}
+  BOX_FORGE_APP_VERSION: ${DEPLOY_TARGET_SHA:-dev}
+  BOX_FORGE_FRONTEND_VERSION_MANIFEST_PATH: /srv/current/box-frontend-version.json
+  BOX_FORGE_S3_ENDPOINT_URL: ${BOX_FORGE_S3_ENDPOINT_URL:?BOX_FORGE_S3_ENDPOINT_URL 必填}
+  BOX_FORGE_S3_PUBLIC_ENDPOINT_URL: ${BOX_FORGE_S3_PUBLIC_ENDPOINT_URL:-${BOX_FORGE_S3_ENDPOINT_URL}}
+  BOX_FORGE_S3_ACCESS_KEY: ${BOX_FORGE_S3_ACCESS_KEY:?}
+  BOX_FORGE_S3_SECRET_KEY: ${BOX_FORGE_S3_SECRET_KEY:?}
+  BOX_FORGE_S3_BUCKET: ${BOX_FORGE_S3_BUCKET:?}
+  BOX_FORGE_S3_REGION: ${BOX_FORGE_S3_REGION:-us-east-1}
+  BOX_FORGE_S3_USE_PATH_STYLE: ${BOX_FORGE_S3_USE_PATH_STYLE:-true}
+  BOX_FORGE_S3_PUBLIC_PROXY_PREFIX: ${BOX_FORGE_S3_PUBLIC_PROXY_PREFIX:-}
+  BOX_FORGE_S3_CORS_ALLOWED_ORIGINS: ${BOX_FORGE_S3_CORS_ALLOWED_ORIGINS:-https://${DOMAIN}}
+  BOX_FORGE_S3_MANAGE_BUCKET: ${BOX_FORGE_S3_MANAGE_BUCKET:-false}
+
+  BOX_FORGE_JWT_SECRET: ${BOX_FORGE_JWT_SECRET:?}
+  BOX_FORGE_JWT_EXPIRY_MINUTES: ${BOX_FORGE_JWT_EXPIRY_MINUTES:-120}
+  BOX_FORGE_ADMIN_FEISHU_OPEN_IDS: ${BOX_FORGE_ADMIN_FEISHU_OPEN_IDS:-}
+
+  BOX_FORGE_FEISHU_APP_ID: ${BOX_FORGE_FEISHU_APP_ID:?}
+  BOX_FORGE_FEISHU_APP_SECRET: ${BOX_FORGE_FEISHU_APP_SECRET:?}
+  BOX_FORGE_FEISHU_REDIRECT_URI: ${BOX_FORGE_FEISHU_REDIRECT_URI:?}
+  BOX_FORGE_FEISHU_ALLOWED_TENANT_KEYS: ${BOX_FORGE_FEISHU_ALLOWED_TENANT_KEYS:-}
+
+  BOX_FORGE_DEV_AUTH_ENABLED: "false"               # 生产硬关
+  BOX_FORGE_MOCK_PROVIDER_ENABLED: "false"
+  BOX_FORGE_MOCK_VIDEO_PROVIDER_ENABLED: "false"
+  BOX_FORGE_MOCK_TEXT_PROVIDER_ENABLED: "false"
+
+  # 工具箱·精灵拆分 AI 去背：默认关；放好 /data/models/u2net 模型后在 .env.prod 翻 true（仅 api/api2 挂模型卷）。
+  BOX_FORGE_SPRITE_MATTING_ENABLED: ${BOX_FORGE_SPRITE_MATTING_ENABLED:-false}
+
+  BOX_FORGE_OPENAI_BASE_URL: ${BOX_FORGE_OPENAI_BASE_URL:-}
+  BOX_FORGE_OPENAI_API_KEY: ${BOX_FORGE_OPENAI_API_KEY:-}
+  BOX_FORGE_OPENAI_PROXY: ${BOX_FORGE_OPENAI_PROXY:-}
+  BOX_FORGE_OPENAI_TEXT_MODELS: ${BOX_FORGE_OPENAI_TEXT_MODELS:-}
+  BOX_FORGE_OPENAI_IMAGE_MODELS: ${BOX_FORGE_OPENAI_IMAGE_MODELS:-}
+  BOX_FORGE_UCLOUD_API_KEY: ${BOX_FORGE_UCLOUD_API_KEY:-}
+  BOX_FORGE_UCLOUD_BASE_URL: ${BOX_FORGE_UCLOUD_BASE_URL:-https://api.modelverse.cn}
+  BOX_FORGE_UCLOUD_PROXY: ${BOX_FORGE_UCLOUD_PROXY:-}
+  BOX_FORGE_QWEN_IMAGE_3_ASYNC_ENABLED: ${BOX_FORGE_QWEN_IMAGE_3_ASYNC_ENABLED:-true}
+  BOX_FORGE_VIDEO_PREPARATION_CONCURRENCY: ${BOX_FORGE_VIDEO_PREPARATION_CONCURRENCY:-1}
+
+  BOX_FORGE_DISCOVERY_PROVIDER: ${BOX_FORGE_DISCOVERY_PROVIDER:-ucloud}
+  BOX_FORGE_AUTO_TAG_ADJUDICATOR_MODEL: ${BOX_FORGE_AUTO_TAG_ADJUDICATOR_MODEL:-gemini-3.6-flash}
+  BOX_FORGE_AUTO_TAG_EMBEDDING_MODEL: ${BOX_FORGE_AUTO_TAG_EMBEDDING_MODEL:-qwen3-embedding-8b}
+  BOX_FORGE_SEARCH_RERANK_MODEL: ${BOX_FORGE_SEARCH_RERANK_MODEL-bge-reranker-v2-m3}
+  BOX_FORGE_AUTO_TAG_ENABLED: ${BOX_FORGE_AUTO_TAG_ENABLED:-true}
+  BOX_FORGE_AUTO_TAG_MODEL: ${BOX_FORGE_AUTO_TAG_MODEL:-qwen3.5-plus}
+  BOX_FORGE_AUTO_TAG_BACKFILL_CONCURRENCY: ${BOX_FORGE_AUTO_TAG_BACKFILL_CONCURRENCY:-24}
+  BOX_FORGE_AUTO_TAG_MAX_ADMIT_PER_ROUND: ${BOX_FORGE_AUTO_TAG_MAX_ADMIT_PER_ROUND:-5}
+  # DERIVED_PUBLIC_READ 须等 backfill_derived_acl 把存量对象设成 public-read 后再开
+  BOX_FORGE_MEDIA_DIRECT_URLS: ${BOX_FORGE_MEDIA_DIRECT_URLS:-false}
+  BOX_FORGE_MEDIA_DERIVED_PUBLIC_READ: ${BOX_FORGE_MEDIA_DERIVED_PUBLIC_READ:-false}
+  BOX_FORGE_SEARCH_MIN_SIMILARITY: ${BOX_FORGE_SEARCH_MIN_SIMILARITY:-0.40}
+  BOX_FORGE_CANVAS_ENABLED: ${BOX_FORGE_CANVAS_ENABLED:-true}
+  BOX_FORGE_CANVAS_OPEN_TO_ALL: ${BOX_FORGE_CANVAS_OPEN_TO_ALL:-false}
+  BOX_FORGE_CANVAS_MAX_NODES: ${BOX_FORGE_CANVAS_MAX_NODES:-200}
+  BOX_FORGE_CANVAS_SWEEP_INTERVAL_SECONDS: ${BOX_FORGE_CANVAS_SWEEP_INTERVAL_SECONDS:-60}
+  BOX_FORGE_CANVAS_BUILTIN_EXAMPLES_SYNC_ENABLED: ${BOX_FORGE_CANVAS_BUILTIN_EXAMPLES_SYNC_ENABLED:-false}
+
+  # 数字人:可灵 Kling-Avatar 官方 API 直连(非 AstraFlow 网关)。可选——两个 key 都填才启用。
+  BOX_FORGE_KLING_ACCESS_KEY: ${BOX_FORGE_KLING_ACCESS_KEY:-}
+  BOX_FORGE_KLING_SECRET_KEY: ${BOX_FORGE_KLING_SECRET_KEY:-}
+  BOX_FORGE_KLING_BASE_URL: ${BOX_FORGE_KLING_BASE_URL:-https://api-beijing.klingai.com}
+  BOX_FORGE_KLING_PROXY: ${BOX_FORGE_KLING_PROXY:-}
+
+  BOX_FORGE_VIDEO_POLL_TIMEOUT_MINUTES: ${BOX_FORGE_VIDEO_POLL_TIMEOUT_MINUTES:-30}
+  BOX_FORGE_DIGITAL_HUMAN_POLL_TIMEOUT_MINUTES: ${BOX_FORGE_DIGITAL_HUMAN_POLL_TIMEOUT_MINUTES:-120}
+  BOX_FORGE_VIDEO_POLL_INITIAL_DELAY_SECONDS: ${BOX_FORGE_VIDEO_POLL_INITIAL_DELAY_SECONDS:-15}
+  BOX_FORGE_VIDEO_POLL_MAX_DELAY_SECONDS: ${BOX_FORGE_VIDEO_POLL_MAX_DELAY_SECONDS:-60}
+
+  BOX_FORGE_FRONTEND_LOG_REPORTING_ENABLED: ${BOX_FORGE_FRONTEND_LOG_REPORTING_ENABLED:-true}
+  BOX_FORGE_FEISHU_ALERT_WEBHOOK_URL: ${BOX_FORGE_FEISHU_ALERT_WEBHOOK_URL:-}
+  BOX_FORGE_FEISHU_ALERT_WEBHOOK_SECRET: ${BOX_FORGE_FEISHU_ALERT_WEBHOOK_SECRET:-}
+  BOX_FORGE_DB_ALERT_ENABLED: ${BOX_FORGE_DB_ALERT_ENABLED:-true}
+  BOX_FORGE_DB_ALERT_CONNECTION_USAGE_WARN_RATIO: ${BOX_FORGE_DB_ALERT_CONNECTION_USAGE_WARN_RATIO:-0.8}
+  BOX_FORGE_DB_ALERT_CONNECTION_USAGE_CRITICAL_RATIO: ${BOX_FORGE_DB_ALERT_CONNECTION_USAGE_CRITICAL_RATIO:-0.9}
+  BOX_FORGE_DB_ALERT_OLDEST_TRANSACTION_SECONDS: ${BOX_FORGE_DB_ALERT_OLDEST_TRANSACTION_SECONDS:-900}
+  BOX_FORGE_DB_ALERT_DEAD_TUPLE_RATIO: ${BOX_FORGE_DB_ALERT_DEAD_TUPLE_RATIO:-0.2}
+  BOX_FORGE_DB_ALERT_DEAD_TUPLE_MIN_COUNT: ${BOX_FORGE_DB_ALERT_DEAD_TUPLE_MIN_COUNT:-5000}
+  BOX_FORGE_DB_ALERT_DATABASE_SIZE_BYTES: ${BOX_FORGE_DB_ALERT_DATABASE_SIZE_BYTES:-32212254720}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_ENABLED: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_ENABLED:-false}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_ALERT_ENABLED: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_ALERT_ENABLED:-true}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_ENDPOINT_URL: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_ENDPOINT_URL:-https://api.ucloud-global.com}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_PUBLIC_KEY: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_PUBLIC_KEY:-}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_PRIVATE_KEY: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_PRIVATE_KEY:-}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_REGION: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_REGION:-cn-bj2}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_PROJECT_ID: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_PROJECT_ID:-}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_UDB_RESOURCE_ID: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_UDB_RESOURCE_ID:-}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_UDB_RESOURCE_NAME: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_UDB_RESOURCE_NAME:-box-forge-pg}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_UHOST_RESOURCE_ID: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_UHOST_RESOURCE_ID:-}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_UHOST_RESOURCE_NAME: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_UHOST_RESOURCE_NAME:-box-forge-prod-01}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_UMEM_RESOURCE_ID: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_UMEM_RESOURCE_ID:-}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_UMEM_RESOURCE_NAME: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_UMEM_RESOURCE_NAME:-box-forge-redis}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_US3_RESOURCE_ID: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_US3_RESOURCE_ID:-}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_US3_RESOURCE_NAME: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_US3_RESOURCE_NAME:-box-forge-prod}
+  BOX_FORGE_UCLOUD_CLOUDMONITOR_SCRAPE_TTL_SECONDS: ${BOX_FORGE_UCLOUD_CLOUDMONITOR_SCRAPE_TTL_SECONDS:-60}
+  BOX_FORGE_UCLOUD_COST_REPORT_ENABLED: ${BOX_FORGE_UCLOUD_COST_REPORT_ENABLED:-false}
+  BOX_FORGE_UCLOUD_COST_REPORT_ENDPOINT_URL: ${BOX_FORGE_UCLOUD_COST_REPORT_ENDPOINT_URL:-https://api.ucloud-global.com}
+  BOX_FORGE_UCLOUD_COST_REPORT_PUBLIC_KEY: ${BOX_FORGE_UCLOUD_COST_REPORT_PUBLIC_KEY:-}
+  BOX_FORGE_UCLOUD_COST_REPORT_PRIVATE_KEY: ${BOX_FORGE_UCLOUD_COST_REPORT_PRIVATE_KEY:-}
+  BOX_FORGE_UCLOUD_COST_REPORT_PROJECT_ID: ${BOX_FORGE_UCLOUD_COST_REPORT_PROJECT_ID:-}
+  BOX_FORGE_UCLOUD_COST_REPORT_TIMEZONE: ${BOX_FORGE_UCLOUD_COST_REPORT_TIMEZONE:-Asia/Shanghai}
+  BOX_FORGE_UCLOUD_COST_REPORT_RECENT_DAYS: ${BOX_FORGE_UCLOUD_COST_REPORT_RECENT_DAYS:-7}
+  BOX_FORGE_UCLOUD_COST_REPORT_TOP_N: ${BOX_FORGE_UCLOUD_COST_REPORT_TOP_N:-5}
+  BOX_FORGE_UCLOUD_COST_REPORT_TIMEOUT_SECONDS: ${BOX_FORGE_UCLOUD_COST_REPORT_TIMEOUT_SECONDS:-15}
+  BOX_FORGE_UCLOUD_COST_REPORT_FEISHU_WEBHOOK_URL: ${BOX_FORGE_UCLOUD_COST_REPORT_FEISHU_WEBHOOK_URL:-}
+  BOX_FORGE_UCLOUD_COST_REPORT_FEISHU_WEBHOOK_SECRET: ${BOX_FORGE_UCLOUD_COST_REPORT_FEISHU_WEBHOOK_SECRET:-}
+  BOX_FORGE_UCLOUD_UDB_ALERT_DISK_USAGE_WARN_PERCENT: ${BOX_FORGE_UCLOUD_UDB_ALERT_DISK_USAGE_WARN_PERCENT:-70}
+  BOX_FORGE_UCLOUD_UDB_ALERT_DISK_USAGE_CRITICAL_PERCENT: ${BOX_FORGE_UCLOUD_UDB_ALERT_DISK_USAGE_CRITICAL_PERCENT:-85}
+  BOX_FORGE_UCLOUD_UDB_ALERT_MEM_USAGE_WARN_PERCENT: ${BOX_FORGE_UCLOUD_UDB_ALERT_MEM_USAGE_WARN_PERCENT:-85}
+  BOX_FORGE_UCLOUD_UHOST_ALERT_ROOT_DISK_USAGE_WARN_PERCENT: ${BOX_FORGE_UCLOUD_UHOST_ALERT_ROOT_DISK_USAGE_WARN_PERCENT:-75}
+  BOX_FORGE_UCLOUD_UHOST_ALERT_ROOT_DISK_USAGE_CRITICAL_PERCENT: ${BOX_FORGE_UCLOUD_UHOST_ALERT_ROOT_DISK_USAGE_CRITICAL_PERCENT:-85}
+  BOX_FORGE_UCLOUD_UHOST_ALERT_DATA_DISK_USAGE_WARN_PERCENT: ${BOX_FORGE_UCLOUD_UHOST_ALERT_DATA_DISK_USAGE_WARN_PERCENT:-75}
+  BOX_FORGE_UCLOUD_UHOST_ALERT_DATA_DISK_USAGE_CRITICAL_PERCENT: ${BOX_FORGE_UCLOUD_UHOST_ALERT_DATA_DISK_USAGE_CRITICAL_PERCENT:-85}
+  BOX_FORGE_UCLOUD_UMEM_ALERT_MEMORY_USAGE_WARN_PERCENT: ${BOX_FORGE_UCLOUD_UMEM_ALERT_MEMORY_USAGE_WARN_PERCENT:-75}
+  BOX_FORGE_UCLOUD_UMEM_ALERT_MEMORY_USAGE_CRITICAL_PERCENT: ${BOX_FORGE_UCLOUD_UMEM_ALERT_MEMORY_USAGE_CRITICAL_PERCENT:-85}
+  BOX_FORGE_UCLOUD_UMEM_ALERT_BANDWIDTH_USAGE_WARN_PERCENT: ${BOX_FORGE_UCLOUD_UMEM_ALERT_BANDWIDTH_USAGE_WARN_PERCENT:-75}
+  BOX_FORGE_UCLOUD_UMEM_ALERT_BANDWIDTH_USAGE_CRITICAL_PERCENT: ${BOX_FORGE_UCLOUD_UMEM_ALERT_BANDWIDTH_USAGE_CRITICAL_PERCENT:-85}
+  BOX_FORGE_UCLOUD_UMEM_ALERT_MAX_LATENCY_MS: ${BOX_FORGE_UCLOUD_UMEM_ALERT_MAX_LATENCY_MS:-1000}
+  BOX_FORGE_UCLOUD_US3_ALERT_TOTAL_STORAGE_BYTES: ${BOX_FORGE_UCLOUD_US3_ALERT_TOTAL_STORAGE_BYTES:-429496729600}
+  BOX_FORGE_UCLOUD_US3_ALERT_4XX_COUNT: ${BOX_FORGE_UCLOUD_US3_ALERT_4XX_COUNT:-100}
+
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  migrate:
+    image: box-forge-api:local
+    build:
+      context: ./box-forge-api
+      dockerfile: Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment: *app-env
+    logging: *default-logging
+    restart: "no"
+
+  api:
+    image: box-forge-api:local
+    build:
+      context: ./box-forge-api
+      dockerfile: Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+    environment:
+      <<: *app-env
+      # rembg 读此变量定位 onnx 模型目录；模型未就位时 matting 降级但 api 不崩。
+      # 翻 BOX_FORGE_SPRITE_MATTING_ENABLED=true 前须先将模型 scp 到 /data/models/u2net/。
+      U2NET_HOME: /app/models/u2net
+    volumes:
+      - web_dist:/srv:ro
+      # AI matting 模型（178MB onnx，不进 git / 不烤镜像）。
+      # 模型未就位时挂载目录为空，api 正常启动，matting 调用返友好 400。
+      - ${BOX_FORGE_DATA_ROOT:-/data}/models/u2net:/app/models/u2net:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    expose: ["8000"]
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    stop_grace_period: 30s
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: [api-pool]
+
+  api2:
+    image: box-forge-api:local
+    build:
+      context: ./box-forge-api
+      dockerfile: Dockerfile
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+    environment:
+      <<: *app-env
+      U2NET_HOME: /app/models/u2net
+    volumes:
+      - web_dist:/srv:ro
+      - ${BOX_FORGE_DATA_ROOT:-/data}/models/u2net:/app/models/u2net:ro
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    expose: ["8000"]
+    logging: *default-logging
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    stop_grace_period: 30s
+    restart: unless-stopped
+    networks:
+      default:
+        aliases: [api-pool]
+
+  worker:
+    image: box-forge-api:local
+    build:
+      context: ./box-forge-api
+      dockerfile: Dockerfile
+    command: ["arq", "app.workers.settings.WorkerSettings"]
+    environment: *app-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    logging: *default-logging
+    stop_grace_period: 930s
+    restart: unless-stopped
+
+  web-assets:
+    image: box-forge-web-assets:local
+    build:
+      context: ./box-forge-web
+      dockerfile: Dockerfile.prod
+      target: assets
+      args:
+        VITE_LOG_REPORTING_ENABLED: "true"
+        VITE_APP_VERSION: ${DEPLOY_TARGET_SHA:-dev}
+    command: ["/publish-dist.sh"]
+    environment:
+      DEPLOY_TARGET_SHA: ${DEPLOY_TARGET_SHA:-dev}
+    volumes:
+      - web_dist:/srv
+    restart: "no"
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  web:
+    image: box-forge-web:prod
+    build:
+      context: ./box-forge-web
+      dockerfile: Dockerfile.prod
+      target: runtime
+      args:
+        VITE_LOG_REPORTING_ENABLED: "true"
+        VITE_APP_VERSION: ${DEPLOY_TARGET_SHA:-dev}
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN 必填}
+      BOX_FORGE_S3_BUCKET: ${BOX_FORGE_S3_BUCKET:?}
+      BOX_FORGE_S3_PUBLIC_ENDPOINT_URL: ${BOX_FORGE_S3_PUBLIC_ENDPOINT_URL:-${BOX_FORGE_S3_ENDPOINT_URL}}
+      BOX_FORGE_S3_PUBLIC_PROXY_PREFIX: ${BOX_FORGE_S3_PUBLIC_PROXY_PREFIX:-}
+      BOX_FORGE_CLI_DOWNLOAD_ORIGIN: ${BOX_FORGE_CLI_DOWNLOAD_ORIGIN:-}
+      LE_EMAIL: ${LE_EMAIL:?LE_EMAIL 必填}
+      GRAFANA_BASIC_AUTH_HASH: ${GRAFANA_BASIC_AUTH_HASH:?GRAFANA_BASIC_AUTH_HASH 必填}
+    depends_on:
+      api:
+        condition: service_healthy
+      web-assets:
+        condition: service_completed_successfully
+    ports: ["80:80", "443:443"]
+    volumes:
+      - web_dist:/srv:ro
+      - ./box-forge-web/caddy:/etc/caddy:ro
+      - ${BOX_FORGE_DATA_ROOT:-/data}/caddy-data:/data       # LE 证书 — 落数据盘避免重装系统后再签触发 LE 限流
+      - ${BOX_FORGE_DATA_ROOT:-/data}/caddy-config:/config
+    command:
+      ["caddy", "run", "--config", "/etc/caddy/Caddyfile.prod", "--adapter", "caddyfile"]
+    logging: *default-logging
+    healthcheck:
+      # Caddy admin API（端口 2019）始终 HTTP 可达，与外部 LE 证书状态无关；
+      # 避免首次启动时 :80 重定向 https → 证书未签 → wget 失败的 false negative
+      test: ["CMD", "wget", "-qO-", "--tries=1", "--timeout=3", "http://127.0.0.1:2019/config/"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+    restart: unless-stopped
+
+  loki:
+    profiles: [monitoring]
+    image: grafana/loki:2.9.4
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - ./deploy/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - ${BOX_FORGE_DATA_ROOT:-/data}/loki:/loki
+    expose: ["3100"]
+    logging: *default-logging
+    restart: unless-stopped
+
+  promtail:
+    profiles: [monitoring]
+    image: grafana/promtail:2.9.4
+    command: ["-config.file=/etc/promtail/config.yml"]
+    volumes:
+      - ./deploy/promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${BOX_FORGE_DATA_ROOT:-/data}/promtail:/positions
+    depends_on: [loki]
+    logging: *default-logging
+    restart: unless-stopped
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v2.51.2
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./deploy/prometheus-config.yml:/etc/prometheus/prometheus.yml:ro
+      - ${BOX_FORGE_DATA_ROOT:-/data}/prometheus:/prometheus
+    expose: ["9090"]
+    depends_on: [node-exporter, cadvisor]
+    logging: *default-logging
+    restart: unless-stopped
+
+  node-exporter:
+    profiles: [monitoring]
+    image: prom/node-exporter:v1.7.0
+    command:
+      - "--path.rootfs=/host"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    expose: ["9100"]
+    logging: *default-logging
+    restart: unless-stopped
+
+  cadvisor:
+    profiles: [monitoring]
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    privileged: true
+    devices:
+      - /dev/kmsg
+    # Docker daemon.json 显式禁用 containerd snapshotter (containerd-snapshotter: false),
+    # storage driver 走传统 overlay2, /var/lib/docker/image/overlay2/layerdb 存在,
+    # cadvisor docker factory 正常工作 → metrics 带 container_label_com_docker_compose_*。
+    # --store_container_labels=false + --whitelisted_container_labels 控制只保留 compose
+    # 标签,避免 metric label 爆炸。
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker:/var/lib/docker:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command:
+      - --docker_only=true
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.service,com.docker.compose.project
+      - --housekeeping_interval=10s
+    expose: ["8080"]
+    logging: *default-logging
+    restart: unless-stopped
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:10.4.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?}
+      GF_SERVER_ROOT_URL: https://${DOMAIN:?}/grafana
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - ./deploy/grafana-provisioning:/etc/grafana/provisioning:ro
+      - ${BOX_FORGE_DATA_ROOT:-/data}/grafana:/var/lib/grafana
+    depends_on: [loki, prometheus]
+    expose: ["3000"]
+    logging: *default-logging
+    restart: unless-stopped
+
+# 注：caddy/loki/promtail/grafana/prometheus 全部 bind 到 /data
+# 系统重装时数据盘原样挂回即可保留全部状态。本地烟测走 docker-compose.smoke.override.yml 切回 anonymous volume。
+
+volumes:
+  web_dist:

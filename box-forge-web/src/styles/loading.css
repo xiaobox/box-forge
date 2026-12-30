@@ -1,0 +1,302 @@
+/* ─────────────────────────────────────────────────────────────
+   Forge Loading Primitives
+   Loading is a core feature — users wait 5–180s for generation.
+   See 接口约定 "Loading" section for the 6-pattern system.
+───────────────────────────────────────────────────────────── */
+
+/* ── Pattern A: Forge shimmer skeleton ────────────────────────
+   Use: Library grid placeholders (small thumbs).
+   Warm ember tint (not cold grey) — 1.5s sweep.
+─────────────────────────────────────────────────────────────── */
+@keyframes forge-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+.skeleton-forge {
+  background: linear-gradient(
+    110deg,
+    var(--surface-2) 30%,
+    rgb(var(--ember-500-rgb) / 0.08) 50%,
+    var(--surface-2) 70%
+  );
+  background-size: 200% 100%;
+  animation: forge-shimmer 1.5s var(--ease-move) infinite;
+}
+
+/* ── Pattern A2: Forge aurora tile — premium loading visual ───
+   Use: T2I result cells while images are still being generated
+   (5–30s sync wait). Multi-layer drifting radial-gradient mesh
+   + center ember pulse + elapsed + narrative.
+   Inspired by Grok / ChatGPT image-gen loading states.
+─────────────────────────────────────────────────────────────── */
+@keyframes forge-aurora-shift {
+  0%, 100% {
+    background-position: 0% 50%, 100% 50%, 50% 100%;
+  }
+  50% {
+    background-position: 100% 50%, 0% 50%, 50% 0%;
+  }
+}
+
+@keyframes forge-aurora-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.55;
+    box-shadow:
+      0 0 18px rgb(var(--ember-500-rgb) / 0.35),
+      inset 0 0 12px rgb(var(--ember-300-rgb) / 0.55);
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+    box-shadow:
+      0 0 36px rgb(var(--ember-500-rgb) / 0.7),
+      inset 0 0 14px rgb(var(--ember-300-rgb) / 0.9);
+  }
+}
+
+@keyframes forge-aurora-narrative {
+  0%, 100% { opacity: 0.7; }
+  50%      { opacity: 1; }
+}
+
+.forge-aurora-bg {
+  background-color: var(--surface-2);
+  background-image:
+    radial-gradient(ellipse 60% 80% at 30% 40%, rgb(var(--ember-500-rgb) / 0.20), transparent 60%),
+    radial-gradient(ellipse 50% 70% at 70% 60%, rgb(var(--ember-700-rgb) / 0.26), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 30%, rgb(var(--ember-300-rgb) / 0.14), transparent 65%);
+  background-size: 220% 220%, 200% 200%, 200% 200%;
+  animation: forge-aurora-shift 7s ease-in-out infinite alternate;
+}
+
+.forge-aurora-pulse {
+  background: radial-gradient(
+    circle at center,
+    rgb(var(--ember-300-rgb) / 0.95) 0%,
+    rgb(var(--ember-500-rgb) / 0.7) 50%,
+    transparent 80%
+  );
+  animation: forge-aurora-pulse 1.6s ease-in-out infinite;
+}
+
+.forge-aurora-narrative {
+  animation: forge-aurora-narrative 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-aurora-bg,
+  .forge-aurora-pulse,
+  .forge-aurora-narrative {
+    animation: none !important;
+  }
+}
+
+/* ── Pattern F: Forge land — result card entrance ─────────────
+   Use: 作品流出炉记录里刚落卡的作品（GenerationFeed landedIds → HistoryByDay）
+   n=4 batch: stagger 80ms per card via animation-delay
+─────────────────────────────────────────────────────────────── */
+@keyframes forge-land {
+  0% {
+    transform: scale(0.96) rotate(-1deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.01) rotate(0.3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.forge-land {
+  /* Keep this generic entrance primitive paint-neutral: shadows and borders
+     belong to the actual rounded card/media element, not its wrapper. */
+  animation: forge-land 320ms var(--ease-enter) both;
+}
+
+/* ── Forge rise — 浏览列表卡片入场 ─────────────────────────────
+   Use: Discover / Library / Favorites 卡片挂载入场(接口约定 Motion:
+   卡片 enter translateY(8px)→0 + --dur-medium --ease-enter,列表
+   stagger 60ms)。delay 经 --rise-delay 注入,计算见 lib/entranceStagger.ts
+   (批内 8 档封顶,无限滚动新批从该批起算)。
+   区别于 forge-land(Pattern F,生成结果的 scale+rotate 落地):
+   浏览列表要安静上浮,不要锻造落锤戏。 */
+@keyframes forge-rise {
+  0%   { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0);   opacity: 1; }
+}
+
+.forge-rise {
+  animation: forge-rise var(--dur-medium) var(--ease-enter) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+/* ── Pattern B: Forge ring — async task progress (T2V) ────────
+   React component ForgeRing (Wave 3) uses these CSS classes.
+   CSS lives here so it's available for reuse before Wave 3.
+
+   Usage:
+     <div class="forge-ring" style="--ring-size: 180px">
+       <svg class="forge-ring__svg" viewBox="0 0 100 100">
+         <defs>
+           <linearGradient id="forge-ring-gradient" ...>
+             <stop offset="0%" stop-color="var(--ember-700)" />
+             <stop offset="100%" stop-color="var(--ember-500)" />
+           </linearGradient>
+         </defs>
+         <circle class="forge-ring__track" cx="50" cy="50" r="46" />
+         <circle class="forge-ring__fill"  cx="50" cy="50" r="46" />
+       </svg>
+       <span class="forge-ring__elapsed tabular">23s</span>
+     </div>
+─────────────────────────────────────────────────────────────── */
+.forge-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--ring-size, 180px);
+  height: var(--ring-size, 180px);
+}
+
+.forge-ring__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.forge-ring__track {
+  stroke: var(--surface-3);
+  stroke-width: 4;
+  fill: none;
+}
+
+.forge-ring__fill {
+  stroke: url(#forge-ring-gradient);
+  stroke-width: 4;
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--dur-medium) var(--ease-move);
+}
+
+.forge-ring__elapsed {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 56px;
+  line-height: 1;
+  color: var(--fg);
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Pulse halo when async task is running */
+@keyframes forge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--ember-500-rgb) / 0); }
+  50%       { box-shadow: 0 0 32px 4px rgb(var(--ember-500-rgb) / 0.30); }
+}
+
+.forge-ring--running {
+  border-radius: 50%;
+  animation: forge-pulse 2s var(--ease-move) infinite;
+}
+
+/* 完成瞬间(接口约定 Pattern B「完成瞬间」拍点):环 snap 到 360° 后
+   一次 ember glow 脉冲(~峰值 220ms),短暂停留,整环淡出(尾段 ~320ms)。
+   播完由组件卸载,内容卡以 forge-land 从 scale 0.96 进场接棒。 */
+@keyframes forge-ring-complete {
+  0%   { opacity: 1; box-shadow: 0 0 0 0 rgb(var(--ember-500-rgb) / 0); }
+  30%  { opacity: 1; box-shadow: 0 0 36px 6px rgb(var(--ember-500-rgb) / 0.45); }
+  55%  { opacity: 1; box-shadow: 0 0 22px 2px rgb(var(--ember-500-rgb) / 0.16); }
+  100% { opacity: 0; box-shadow: 0 0 0 0 rgb(var(--ember-500-rgb) / 0); }
+}
+
+.forge-ring--complete {
+  border-radius: 50%;
+  animation: forge-ring-complete 720ms var(--ease-move) forwards;
+}
+
+/* ── 首次成功庆祝 — iridescent 一次性 burst ───────────────────
+   接口约定 iridescent 预算的第 3 处(hero logo / ring >85% overlay /
+   这里)。全站只在用户第一次 generation 成功时播一次(localStorage
+   标记见 lib/celebration.ts),时长 --dur-epic,radial mask 羽化边缘。
+   reduced-motion 下由 JS 直接不挂载(lib/motion.ts)。 */
+@keyframes forge-celebrate {
+  0%   { opacity: 0; transform: scale(0.9); }
+  18%  { opacity: 0.42; }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+
+.forge-celebrate {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--forge-glow);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 72%);
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 72%);
+  animation: forge-celebrate var(--dur-epic) var(--ease-move) forwards;
+}
+
+/* ── Pattern: Ember flash — celebratory micro-moment ──────────
+   One-shot warm ember sweep when a participant lands in place
+   (e.g. a reference image arriving in its slot). ~700ms.
+   The "已点火" beat in the forge motif — 纯 ember 光晕,不占
+   iridescent 预算(第 3 处 iridescent 是下方 .forge-celebrate)。
+─────────────────────────────────────────────────────────────── */
+@keyframes ember-flash {
+  0% {
+    box-shadow:
+      0 0 0 0 rgb(var(--ember-500-rgb) / 0),
+      0 0 0 0 rgb(var(--ember-500-rgb) / 0);
+  }
+  35% {
+    box-shadow:
+      0 0 0 2px rgb(var(--ember-500-rgb) / 0.55),
+      0 0 22px 4px rgb(var(--ember-500-rgb) / 0.28);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgb(var(--ember-500-rgb) / 0),
+      0 0 0 0 rgb(var(--ember-500-rgb) / 0);
+  }
+}
+
+.ember-flash {
+  animation: ember-flash 720ms var(--ease-move, cubic-bezier(0.22, 0.61, 0.36, 1)) 1;
+}
+
+/* ── Button loading — ember 三点脉冲 ──────────────────────────
+   Use: <Button loading> 的等待指示(替代默认 border-spinner,
+   QA checklist「不是默认 spinner」)。currentColor 渲染,跟随按钮
+   变体前景色(forge → fg-on-ember / danger → error / …)。
+─────────────────────────────────────────────────────────────── */
+@keyframes forge-dot-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  40%       { opacity: 1;    transform: scale(1); }
+}
+
+.forge-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.forge-dots > span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: forge-dot-pulse var(--dur-long) var(--ease-move) infinite both;
+}
+
+.forge-dots > span:nth-child(2) {
+  animation-delay: var(--dur-short);
+}
+
+.forge-dots > span:nth-child(3) {
+  animation-delay: calc(var(--dur-short) * 2);
+}

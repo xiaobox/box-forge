@@ -1,0 +1,161 @@
+/* ─────────────────────────────────────────────────────────────
+   Forge Motif Primitives
+   Usage budgets are strict — see 接口约定 "Forge Motif" section.
+───────────────────────────────────────────────────────────── */
+
+/* ── 1. Ember spark — small drifting red dots ─────────────
+   Budget: home hero (≤8), T2V ring (≤5), celebration burst (~12)
+   NOT for: text-dense pages, card/table interiors, modals/toasts
+─────────────────────────────────────────────────────────────── */
+@keyframes ember-rise {
+  0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+  20%  { opacity: 0.8; }
+  100% { transform: translateY(-120px) scale(1); opacity: 0; }
+}
+
+.ember-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(var(--ember-300), var(--ember-500) 60%, transparent);
+  box-shadow: 0 0 6px var(--ember-500);
+  pointer-events: none;
+  animation: ember-rise var(--ember-duration, 4s) ease-out infinite;
+  animation-delay: var(--ember-delay, 0s);
+}
+
+/* ── 2. Anvil grain — subtle metallic noise on surface-2 ──────
+   Budget: large hero panel bg, modal overlay bg only
+   NOT for: buttons, cards, inputs
+   Host element must set background-color explicitly if overriding.
+─────────────────────────────────────────────────────────────── */
+.anvil-grain {
+  background-color: var(--surface-2);
+  background-image: url('/textures/anvil-grain.svg');
+  background-size: 96px 96px;
+  background-blend-mode: var(--grain-blend, overlay);
+}
+
+/* ── 3. Heated edge — focus-visible glow ring on forge CTA ───
+   Budget: forge-variant buttons only, keyboard focus only
+   Host element MUST have: position: relative; outline: none
+   on :focus-visible.
+─────────────────────────────────────────────────────────────── */
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes heat-rotate {
+  to { --angle: 360deg; }
+}
+
+.heated-edge:focus-visible {
+  position: relative;
+  outline: none;
+}
+
+.heated-edge:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--angle, 0deg),
+    var(--ember-700) 0%,
+    var(--ember-500) 25%,
+    var(--ember-300) 50%,
+    var(--ember-500) 75%,
+    var(--ember-700) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: heat-rotate 4s linear infinite;
+  pointer-events: none;
+}
+
+/* 通知跳转后的卡片瞬态高亮（1.5s 淡出）。配色 = --ember-500 + 透明度，
+   写 rgba 字面量是因为 --ember-500 token 存为 hex 不可直接和 alpha 组合。 */
+@keyframes forge-focus-pulse {
+  0%   { box-shadow: 0 0 0 0   rgb(var(--ember-500-rgb) / 0.55); }
+  60%  { box-shadow: 0 0 0 6px rgb(var(--ember-500-rgb) / 0); }
+  100% { box-shadow: 0 0 0 0   rgb(var(--ember-500-rgb) / 0); }
+}
+
+.forge-focus-ring {
+  animation: forge-focus-pulse 1.5s ease-out forwards;
+  border-radius: 12px;
+}
+
+/* 数字 odometer 滚动伴随的 chip 瞬态高亮(value 变化时由 React 加 class)。
+   ember 色 inset glow + 微微上抬,800ms 渐隐归位。配套 odometer slot 一起
+   强化"数字被打到"的物理感。仅给 Discover stats chip 用,不扩散。 */
+@keyframes stats-chip-flash {
+  0%   {
+    background-color: rgb(var(--ember-500-rgb) / 0.16);
+    box-shadow: inset 0 0 0 1px rgb(var(--ember-500-rgb) / 0.35),
+                0 0 12px rgb(var(--ember-500-rgb) / 0.25);
+    transform: translateY(-1.5px);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px rgb(var(--ember-500-rgb) / 0),
+                0 0 0 rgb(var(--ember-500-rgb) / 0);
+    transform: translateY(0);
+  }
+}
+
+.stats-chip-flash {
+  animation: stats-chip-flash 800ms ease-out forwards;
+}
+
+/* 工作台布局左右内滚列的常显细滚动条（T2V，2026-08-28）。Chrome / Safari / Edge 走 ::-webkit-scrollbar——
+   自定义样式的滚动条不再是 macOS 覆盖式，只要能滚就常显（可滚动的视觉暗示，NN/g「完整性错觉」对策）；
+   Chrome 121+ 一旦设置了标准 scrollbar-width / scrollbar-color 就会忽略 ::-webkit-scrollbar，所以标准属性
+   只给不支持该伪元素的 Firefox。gutter stable 防作品流翻页时滚动条出现引起横向抖动；颜色走 --fg-rgb 随主题翻转。 */
+.forge-scroll-thin {
+  scrollbar-gutter: stable;
+}
+.forge-scroll-thin::-webkit-scrollbar {
+  width: 8px;
+}
+.forge-scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.forge-scroll-thin::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  background-color: rgb(var(--fg-rgb) / 0.2);
+}
+.forge-scroll-thin::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--fg-rgb) / 0.35);
+}
+/* 静音变体：轨道照样占位（不抖），滑块只在悬停 / 键盘聚焦在列内时显示——给「另一列已经是主滚动面」的列用，
+   避免两根竖条并排；可滚暗示由列内的「下面还有…」提示兜底。 */
+.forge-scroll-quiet::-webkit-scrollbar-thumb {
+  background-color: transparent;
+}
+.forge-scroll-quiet:hover::-webkit-scrollbar-thumb,
+.forge-scroll-quiet:focus-within::-webkit-scrollbar-thumb {
+  background-color: rgb(var(--fg-rgb) / 0.2);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .forge-scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--fg-rgb) / 0.2) transparent;
+  }
+  .forge-scroll-quiet {
+    scrollbar-color: transparent transparent;
+  }
+  .forge-scroll-quiet:hover,
+  .forge-scroll-quiet:focus-within {
+    scrollbar-color: rgb(var(--fg-rgb) / 0.2) transparent;
+  }
+}

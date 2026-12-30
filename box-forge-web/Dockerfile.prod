@@ -1,0 +1,32 @@
+# prod 镜像：build 出 dist，再用 Caddy serve 静态资源 + 反代 /api 和 /health 到后端。
+# 不写 `# syntax=docker/dockerfile:1.x`：避免国内拉 docker.io frontend 失败；
+# Docker 23+ 内置 BuildKit 已稳定支持 `--mount=type=cache`，无需外部 frontend。
+
+FROM node:22-alpine AS builder
+WORKDIR /app
+# 默认使用 npm 官方源（自定义请用 --build-arg NPM_REGISTRY=https://registry.npmjs.org 覆盖）
+ARG NPM_REGISTRY=https://registry.npmjs.org
+ENV npm_config_registry=${NPM_REGISTRY} COREPACK_NPM_REGISTRY=${NPM_REGISTRY}
+RUN corepack enable
+ARG VITE_LOG_REPORTING_ENABLED=false
+ARG VITE_APP_VERSION=dev
+ENV VITE_LOG_REPORTING_ENABLED=${VITE_LOG_REPORTING_ENABLED}
+ENV VITE_APP_VERSION=${VITE_APP_VERSION}
+COPY package.json pnpm-lock.yaml ./
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+
+FROM caddy:2-alpine AS runtime
+EXPOSE 80
+# 注：dist 不再烤进镜像；由 web-assets(assets stage) 灌进 web_dist 卷,Caddy 只读挂载 /srv
+# prod-cloud 通过 compose 把 box-forge-web/caddy/ 目录挂到 /etc/caddy + `caddy run --config /etc/caddy/Caddyfile.prod` 注入生产 Caddyfile
+
+# 复用 runtime 已依赖的 caddy:2-alpine 作 assets 基础镜像(同样是 alpine busybox,
+# 有 sh/cp/ln/xargs 够发布脚本用),避免引入 prod uhub 没有的新基础镜像(alpine:3 实测 PULL-FAIL)。
+FROM caddy:2-alpine AS assets
+COPY --from=builder /app/dist /dist
+COPY publish-dist.sh /publish-dist.sh
+RUN chmod +x /publish-dist.sh
+# web-assets 服务以此为镜像,command=/publish-dist.sh

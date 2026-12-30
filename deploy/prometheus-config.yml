@@ -1,0 +1,30 @@
+# Prometheus 单实例 — 30 天 TSDB 保留（compose 启动参数控制）
+# 抓三类指标：
+#   - api 业务指标（/metrics 端点；spec ADR #17 留口）
+#   - node-exporter 主机粒度（CPU/内存/磁盘/网络/fs）
+#   - cadvisor 容器粒度（每个 docker 容器的 CPU/内存/网络/重启次数）
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    deployment: prod-cloud
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+
+  - job_name: box-forge-api
+    metrics_path: /metrics
+    static_configs:
+      # api 双副本(滚动部署):两个都抓,避免 api 滚动重建时 /metrics 断采 + api2 不可见
+      - targets: ["api:8000", "api2:8000"]

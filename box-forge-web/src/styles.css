@@ -1,0 +1,239 @@
+
+@import "./styles/tokens.css";
+@import "./styles/forge-motifs.css";
+@import "./styles/loading.css";
+@import "./styles/home-forge.css";
+@import "./styles/home-leaderboard.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    color: var(--fg);
+    background-color: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body { min-height: 100vh; }
+  .tabular { font-feature-settings: 'tnum' 1, 'cv11' 1; }
+}
+
+@layer components {
+  .media-frame {
+    overflow: hidden;
+    border-radius: var(--media-frame-radius, var(--radius-xl));
+    clip-path: inset(0 round var(--media-frame-radius, var(--radius-xl)));
+    isolation: isolate;
+    contain: paint;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* 沉浸画廊变体(Discover / Favorites 媒体墙):圆角收到 md,媒体本身是主角。
+     Library / 生成结果等保持默认 --radius-xl。 */
+  .media-frame--immersive {
+    --media-frame-radius: var(--radius-md);
+  }
+
+  .media-frame > img,
+  .media-frame > video {
+    border-radius: inherit;
+    backface-visibility: hidden;
+  }
+
+  .media-card-hover-glass {
+    background-image: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--bg) 88%, transparent),
+      color-mix(in srgb, var(--bg) 60%, transparent) 52%,
+      color-mix(in srgb, var(--bg) 10%, transparent)
+    );
+  }
+
+  /* 沉浸画廊的 hover 信息层:浮在媒体上的 chrome 走「固定深色 + 固定浅字」
+     豁免范式(同 AssetViewer toolbar,见 接口约定 2026-06-11 备案)——
+     媒体底色不属于主题面,深色 scrim 在任意画面/任意主题上都成立。
+     比主题面 .media-card-hover-glass 更深更长,信息浮在媒体上而非垫一块底。 */
+  .media-card-hover-scrim {
+    background-image: linear-gradient(
+      to top,
+      rgb(0 0 0 / 0.75),
+      rgb(0 0 0 / 0.35) 50%,
+      rgb(0 0 0 / 0)
+    );
+  }
+
+  /* ── 沉浸画廊底(发现页):暗色下比常规页面再暗半档的展厅地面 ── */
+  .gallery-immersive {
+    background-color: var(--gallery-bg);
+  }
+
+  /* 画廊里的 sticky 玻璃(筛选条):tint 跟画廊底而非 --bg,
+     浓度略松(0.72 vs 常规 0.80)让滚过的媒体微微透出来。 */
+  .gallery-glass {
+    background-color: rgb(var(--gallery-bg-rgb) / 0.72);
+  }
+
+  /* 通用 forge 滑条：细轨(10px)+ 渐变填充(--forge-range-fill 由组件按值算百分比)
+     + 18px ember 圆钮。共享 <Slider> 与数字人语速控件共用，替代原生 accent 粗样式。 */
+  .forge-range {
+    height: 10px;
+    cursor: pointer;
+    appearance: none;
+    border-radius: var(--radius-full);
+    background:
+      linear-gradient(
+        90deg,
+        rgb(var(--ember-500-rgb) / 0.95) 0%,
+        rgb(var(--ember-500-rgb) / 0.95) var(--forge-range-fill),
+        color-mix(in srgb, var(--surface-3) 86%, transparent) var(--forge-range-fill),
+        color-mix(in srgb, var(--surface-3) 86%, transparent) 100%
+      );
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--ember-500-rgb) / 0.10),
+      inset 0 1px 2px rgb(0 0 0 / 0.24);
+    outline: none;
+  }
+
+  .forge-range:focus-visible {
+    box-shadow:
+      0 0 0 3px rgb(var(--ember-500-rgb) / 0.22),
+      inset 0 0 0 1px rgb(var(--ember-500-rgb) / 0.22),
+      inset 0 1px 2px rgb(0 0 0 / 0.24);
+  }
+
+  .forge-range::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: transparent;
+  }
+
+  .forge-range::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -4px;
+    appearance: none;
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-full);
+    background: var(--ember-500);
+    box-shadow:
+      0 6px 14px -5px rgb(var(--ember-500-rgb) / 0.72),
+      0 0 0 1px rgb(var(--ember-700-rgb) / 0.45);
+    transition:
+      transform var(--dur-instant) var(--ease-move),
+      box-shadow var(--dur-instant) var(--ease-move);
+  }
+
+  .forge-range:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+
+  .forge-range::-moz-range-track {
+    height: 10px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+  }
+
+  .forge-range::-moz-range-progress {
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: rgb(var(--ember-500-rgb) / 0.95);
+  }
+
+  .forge-range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--surface);
+    border-radius: var(--radius-full);
+    background: var(--ember-500);
+    box-shadow:
+      0 6px 14px -5px rgb(var(--ember-500-rgb) / 0.72),
+      0 0 0 1px rgb(var(--ember-700-rgb) / 0.45);
+  }
+
+  :root {
+    --delete-overlay: rgb(0 0 0 / 0.6);
+    --delete-panel: rgb(var(--surface-rgb) / 0.98);
+    --delete-panel-border: rgb(var(--ember-500-rgb) / 0.38);
+    --delete-panel-shadow: 0 0 88px -34px rgb(var(--ember-500-rgb) / 0.28), var(--elev-3);
+    --delete-fg: var(--fg);
+    --delete-muted: var(--fg-muted);
+    --delete-subtle: var(--fg-subtle);
+    --delete-card: rgb(var(--surface-2-rgb) / 0.58);
+    --delete-card-border: var(--border-strong);
+    --delete-row: rgb(var(--surface-2-rgb) / 0.46);
+    --delete-row-border: var(--border);
+    --delete-icon-plate: rgb(var(--ember-500-rgb) / 0.08);
+    --delete-icon-border: rgb(var(--ember-500-rgb) / 0.34);
+    --delete-provider-bg: rgb(var(--surface-3-rgb) / 0.55);
+    --delete-provider-border: rgb(var(--fg-rgb) / 0.1);
+    --delete-glow:
+      radial-gradient(circle, rgb(var(--ember-500-rgb) / 0.14), rgb(var(--ember-500-rgb) / 0.045) 48%, transparent 74%);
+    --delete-hairline:
+      linear-gradient(to right, transparent, rgb(var(--ember-500-rgb) / 0.22) 30%, rgb(var(--ember-500-rgb) / 0.34) 64%, transparent);
+  }
+
+  /* 透明精灵/图片预览时的棋盘格底——两档 surface 交替,双主题自动跟随 token */
+  .checker {
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(45deg, var(--surface-2) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--surface-2) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--surface-2) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--surface-2) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+
+  .delete-confirm-overlay {
+    background-color: var(--delete-overlay);
+  }
+
+  .delete-confirm-dialog {
+    color: var(--delete-fg);
+    background: var(--delete-panel);
+    border-color: var(--delete-panel-border);
+    box-shadow: var(--delete-panel-shadow);
+  }
+
+  .delete-confirm-glow {
+    background: var(--delete-glow);
+  }
+
+  .delete-confirm-hairline {
+    background: var(--delete-hairline);
+  }
+
+  .delete-confirm-card {
+    background: var(--delete-card);
+    border-color: var(--delete-card-border);
+  }
+
+  .delete-confirm-row {
+    background: var(--delete-row);
+    border-color: var(--delete-row-border);
+  }
+
+  .delete-confirm-trash-plate {
+    background: var(--delete-icon-plate);
+    border-color: var(--delete-icon-border);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--ember-500-rgb) / 0.035),
+      0 0 28px -14px rgb(var(--ember-500-rgb) / 0.62);
+  }
+
+  .delete-confirm-provider-plate {
+    background: var(--delete-provider-bg);
+    border-color: var(--delete-provider-border);
+  }
+
+  .delete-confirm-confirm {
+    border-color: rgb(var(--ember-500-rgb) / 0.72);
+    box-shadow: 0 0 20px -12px rgb(var(--ember-500-rgb) / 0.58);
+  }
+}

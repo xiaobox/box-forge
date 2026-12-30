@@ -1,0 +1,41 @@
+# 扫所有 docker 容器的 json-file 日志，自动识别业务 JSON 字段
+server:
+  http_listen_port: 9080
+  log_level: warn
+
+positions:
+  filename: /positions/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+    relabel_configs:
+      - source_labels: [__meta_docker_container_name]
+        regex: '/(.*)'
+        target_label: container
+      - source_labels: [__meta_docker_container_label_com_docker_compose_service]
+        target_label: service
+      - source_labels: [__meta_docker_container_label_com_docker_compose_project]
+        target_label: project
+    pipeline_stages:
+      - docker: {}
+      # 业务 JSON（structlog 输出）：抽 level/event/timestamp/source 升为 label/字段
+      - json:
+          expressions:
+            level:
+            event:
+            timestamp:
+            source:
+      - labels:
+          level:
+          source:
+      - timestamp:
+          source: timestamp
+          format: RFC3339Nano
+          fallback_formats:
+            - RFC3339

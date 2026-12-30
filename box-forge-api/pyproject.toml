@@ -1,0 +1,102 @@
+[project]
+name = "box-forge-api"
+version = "0.1.0"
+description = "box-forge backend"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "sqlalchemy[asyncio]>=2.0.30",
+    "asyncpg>=0.29",
+    "alembic>=1.13",
+    "httpx>=0.27",
+    "structlog>=24.4",
+    "pyjwt>=2.9",
+    "arq>=0.26",
+    "aioboto3>=13.1",
+    "redis>=5.0",
+    "openai>=1.50",
+    "email-validator>=2.3.0",
+    "prometheus-client>=0.25",
+    "prometheus-fastapi-instrumentator>=7.0",
+    "pillow>=12.2.0",
+    "python-multipart>=0.0.32",
+    "numpy>=2.4.6",
+    "scipy>=1.18.0",
+    "pgvector>=0.5.0",
+]
+
+[project.optional-dependencies]
+matting = [
+    # Intel macOS 缺少匹配的推理运行时，AI 去背在 Linux 容器中使用。
+    "onnxruntime>=1.27.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "rembg>=2.0.76; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    "numba>=0.59; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "anyio>=4.4",
+    "respx>=0.21",
+    "pytest-mock>=3.14",
+    "freezegun>=1.5",
+    "vulture>=2.16",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "ASYNC", "S", "RUF"]
+# S101: 允许 assert 用于测试
+# RUF001/002/003: 允许中文全角标点（项目大量中文 docstring/comment）
+# B008: FastAPI 标准模式，Depends() 在参数默认值中被广泛使用
+ignore = ["S101", "RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+# schemas 是纯 IO 数据形状；Bearer / token_type 是 RFC 6750 token type 标识符（非密钥）
+"app/schemas/**" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+disallow_any_explicit = false  # FastAPI 装饰器时常需要
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["aioboto3", "botocore.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["prometheus_fastapi_instrumentator", "prometheus_fastapi_instrumentator.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["redis", "redis.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "app.infra.redis"
+disallow_untyped_calls = false
+
+[[tool.mypy.overrides]]
+module = ["scipy", "scipy.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime", "onnxruntime.*", "rembg", "rembg.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-ra -q"

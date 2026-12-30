@@ -1,0 +1,382 @@
+{
+  "title": "box-forge",
+  "uid": "box-forge",
+  "schemaVersion": 38,
+  "version": 9,
+  "tags": ["box-forge"],
+  "time": { "from": "now-3h", "to": "now" },
+  "panels": [
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "HTTP 请求速率（按 handler）",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "reqps" } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "sum by (handler) (rate(http_requests_total{job=\"box-forge-api\"}[1m]))",
+          "legendFormat": "{{handler}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "主机 CPU 使用率",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "100 - (avg by (instance) (irate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+          "legendFormat": "CPU 使用",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "主机内存使用率",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+          "legendFormat": "内存使用",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "磁盘使用率（/ 系统盘 + /data 数据盘）",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "100 - (node_filesystem_avail_bytes{mountpoint=~\"/|/data\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=~\"/|/data\",fstype!~\"tmpfs|overlay\"} * 100)",
+          "legendFormat": "{{mountpoint}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "容器内存占用（cadvisor）",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "sum by (container_label_com_docker_compose_service) (container_memory_usage_bytes{container_label_com_docker_compose_project=~\"box-forge-prod-cloud|box-forge-smoke\"})",
+          "legendFormat": "{{container_label_com_docker_compose_service}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "API 错误率（日志）",
+      "datasource": {"type": "loki", "uid": "loki"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 24 },
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "expr": "sum by (level) (rate({service=\"api\", level=~\"error|warning\"} [5m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Worker 任务事件（日志）",
+      "datasource": {"type": "loki", "uid": "loki"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "expr": "sum by (event) (rate({service=\"worker\"} | json | event=~\"generation_.*\" [5m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "logs",
+      "title": "API 最近错误",
+      "datasource": {"type": "loki", "uid": "loki"},
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 32 },
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "expr": "{service=\"api\", level=\"error\"}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "logs",
+      "title": "前端 console.error 上报",
+      "datasource": {"type": "loki", "uid": "loki"},
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 42 },
+      "targets": [
+        {
+          "datasource": {"type": "loki", "uid": "loki"},
+          "expr": "{service=\"api\", source=\"frontend\"}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "DB 可用状态",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 52 },
+      "fieldConfig": { "defaults": { "unit": "none", "min": 0, "max": 1 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "box_forge_db_up{job=\"box-forge-api\"}",
+          "legendFormat": "db_up",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "DB 逻辑体积",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 52 },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "box_forge_db_size_bytes{job=\"box-forge-api\"}",
+          "legendFormat": "database",
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "box_forge_db_table_size_bytes{job=\"box-forge-api\"}",
+          "legendFormat": "{{table}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "DB 连接使用率",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 60 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "box_forge_db_connection_usage_ratio{job=\"box-forge-api\"} * 100",
+          "legendFormat": "connections / max_connections",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "DB 连接数（按状态）",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 60 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "box_forge_db_connections{job=\"box-forge-api\"}",
+          "legendFormat": "{{state}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "DB 最老事务时长",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 68 },
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "box_forge_db_oldest_transaction_seconds{job=\"box-forge-api\"}",
+          "legendFormat": "oldest xact",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "generations 死元组",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 68 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "box_forge_db_generation_dead_tuples{job=\"box-forge-api\"}",
+          "legendFormat": "dead tuples",
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "box_forge_db_generation_dead_tuple_ratio{job=\"box-forge-api\"} * 100",
+          "legendFormat": "dead tuple %",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "UCloud UDB 使用率",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 76 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "max by (metric, resource_name) (box_forge_ucloud_metric_value{job=\"box-forge-api\",product=\"udb\",metric=~\"udb_dbspaceusage|udb_db_cpu|udb_db_mem_usage\"})",
+          "legendFormat": "{{resource_name}} {{metric}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "UCloud UDB 连接 / QPS / 慢查询",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 76 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "max by (metric, resource_name) (box_forge_ucloud_metric_value{job=\"box-forge-api\",product=\"udb\",metric=~\"udb_db_conns|udb_db_qps|udb_db_slowlog_count\"})",
+          "legendFormat": "{{resource_name}} {{metric}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "UCloud UDB 异常 / IO",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 84 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "max by (metric, resource_name) (box_forge_ucloud_metric_value{job=\"box-forge-api\",product=\"udb\",metric=~\"udb_db_backup_error_count|udb_db_ping_error_count|udb_db_service_available|udb_oom|udb_disk_io_await|udb_io_utilization_ratio|udb_io_average_queue_size\"})",
+          "legendFormat": "{{resource_name}} {{metric}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "UCloud UHost CPU / 内存 / 磁盘",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 84 },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "max by (metric, tag, resource_name) (box_forge_ucloud_metric_value{job=\"box-forge-api\",product=\"uhost\",metric=~\"uhost_cpu_used|cloudwatch_memory_usage|cloudwatch_sys_disk_used_per|cloudwatch_data_disk_used_per|cloudwatch_diskpart_inode_usage|cloudwatch_cpu_usage_iowait\"})",
+          "legendFormat": "{{resource_name}} {{metric}} {{tag}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "UCloud UHost 网络 / 磁盘 IO",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 92 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "max by (metric, resource_name) (box_forge_ucloud_metric_value{job=\"box-forge-api\",product=\"uhost\",metric=~\"uhost_disk_read|uhost_disk_write|uhost_disk_read_times|uhost_disk_write_times|uhost_net_in_flow|uhost_net_out_flow\"})",
+          "legendFormat": "{{resource_name}} {{metric}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "UCloud UMem Redis",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 92 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "max by (metric, resource_name) (box_forge_ucloud_metric_value{job=\"box-forge-api\",product=\"uredis\",metric=~\"uredis_usage_rate|uredis_connected_clients|uredis_connect_usage_rate|uredis_qps|uredis_keyspace_ratio|uredis_max_rt|uredis_avg_rt|uredis_fragmentation_ratio|uredis_bandwidth_used_ratio|uredis_slave_sync_state\"})",
+          "legendFormat": "{{resource_name}} {{metric}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "UCloud US3 存储量",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 100 },
+      "fieldConfig": { "defaults": { "unit": "bytes", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "max by (metric, resource_name) (box_forge_ucloud_metric_value{job=\"box-forge-api\",product=\"us3\",metric=~\"us3_ufile_bucket_total_storage|us3_ufile_ia_storages|us3_ufile_archive_storages\"})",
+          "legendFormat": "{{resource_name}} {{metric}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "UCloud US3 请求 / 流量 / 错误",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 100 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0 } },
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "expr": "max by (metric, resource_name) (box_forge_ucloud_metric_value{job=\"box-forge-api\",product=\"us3\",metric=~\"us3_ufile_bucket_download_flow|us3_ufile_bucket_upload_flow|us3_ufile_down_inner_flow|us3_ufile_up_inner_flow|us3_ufile_bucket_total_download|us3_ufile_bucket_total_upload|us3_ufile_bucket_total_delete|us3_ufile_bucket_4xx_status|us3_ufile_bucket_5xx_error\"})",
+          "legendFormat": "{{resource_name}} {{metric}}",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus       # 显式 uid，避免 grafana 卷重建后 uid 变化导致看板找不到
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: false
+    editable: false

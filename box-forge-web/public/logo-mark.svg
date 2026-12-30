@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="box-forge">
+  <title>box-forge</title>
+  <path fill="#FF8290" fill-rule="evenodd" d="
+    M32 2 58 16 32 30 6 16Z
+    M32 6 Q34 14 45 16 Q34 18 32 26 Q30 18 19 16 Q30 14 32 6Z"/>
+  <path fill="#D91F35" d="M4 20 30 34V62L4 48Z"/>
+  <path fill="#AA1029" d="M60 20 34 34V62L60 48Z"/>
+</svg>

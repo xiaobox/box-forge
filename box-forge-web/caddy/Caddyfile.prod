@@ -1,0 +1,99 @@
+# box-forge HTTPS 入口，域名与上游由生产环境提供。
+{$DOMAIN} {
+    tls {$LE_EMAIL}
+
+    encode zstd gzip
+
+    @api path /api/* /health /health/* /docs /openapi.json
+    handle @api {
+        reverse_proxy {
+            dynamic a {
+                name      api-pool
+                port      8000
+                refresh   2s
+                resolvers 127.0.0.11
+            }
+            lb_policy        round_robin
+            lb_try_duration  15s
+            lb_try_interval  250ms
+            health_uri       /health
+            health_interval  2s
+            health_timeout   3s
+            flush_interval   -1
+        }
+    }
+
+    @grafana path /grafana /grafana/*
+    handle @grafana {
+        basic_auth {
+            admin {$GRAFANA_BASIC_AUTH_HASH}
+        }
+        reverse_proxy grafana:3000 {
+            # ⚠️ 必须剥 Authorization：Caddy 默认透传所有 headers 给 upstream，
+            # Grafana 默认接受 Basic Auth login，会拿 Caddy 的 admin:<basic_auth-pw>
+            # 当 Grafana login 尝试。如果 GRAFANA_BASIC_AUTH_HASH 对应的密码跟
+            # GF_SECURITY_ADMIN_PASSWORD 不一样 → Grafana 401 / 反复弹认证框
+            header_up -Authorization
+        }
+    }
+
+    # 仅在显式启用同源代理时转发，保留签名的桶路径、Host 及查询字符串。
+    handle_path /objects/* {
+        @disabled expression `{env.BOX_FORGE_S3_PUBLIC_PROXY_PREFIX} == ""`
+        respond @disabled 404
+        rewrite * /{$BOX_FORGE_S3_BUCKET}{uri}
+        reverse_proxy {$BOX_FORGE_S3_PUBLIC_ENDPOINT_URL} {
+            header_up Host {upstream_hostport}
+            header_up -Authorization
+            header_up -Cookie
+        }
+    }
+
+    # 可选的 CLI 发布源，未配置时不向外发请求。
+    handle_path /dl/* {
+        @noDownloads expression `{env.BOX_FORGE_CLI_DOWNLOAD_ORIGIN} == ""`
+        respond @noDownloads 404
+        reverse_proxy {$BOX_FORGE_CLI_DOWNLOAD_ORIGIN:http://127.0.0.1:1} {
+            header_up Host {upstream_hostport}
+            header_up -Authorization
+            header_up -Cookie
+        }
+    }
+
+    @staticAssets path /assets/*
+    handle @staticAssets {
+        root * /srv/current
+        header Cache-Control "public, max-age=31536000, immutable"
+        file_server
+    }
+
+    @frontendVersion path /box-frontend-version.json
+    handle @frontendVersion {
+        root * /srv/current
+        header Cache-Control "no-store"
+        file_server
+    }
+
+    @fonts path /fonts/*
+    handle @fonts {
+        root * /srv/current
+        # 文件名无 hash 不能 immutable;1 天 + must-revalidate 折中
+        header Cache-Control "public, max-age=86400"
+        file_server
+    }
+
+    handle {
+        root * /srv/current
+        try_files {path} /index.html
+        # index.html 必须 no-cache:无此头浏览器走启发式缓存,发版后 stale index
+        # 引用已 GC 的旧 hash chunk → 白屏(spec 2026-07-07 §5.1-14)。
+        # no-cache = 每次 revalidate,配合 Caddy 自带 ETag 是免费 304。
+        header Cache-Control "no-cache"
+        file_server
+    }
+
+    log {
+        output stdout
+        format console
+    }
+}

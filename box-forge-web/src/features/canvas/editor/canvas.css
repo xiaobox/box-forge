@@ -1,0 +1,151 @@
+/* 画布：把 React Flow 的配色变量（--xy-*）接到设计 token 上（接口约定「画布」）。
+   token 挂在 :root[data-theme]，主题一变画布底、点阵、连线、控件即时跟着变，不依赖 React 重渲染。
+   只设非 -default 变量，React Flow 的取值链里它们优先，与样式表先后无关。 */
+.canvas-flow {
+  --xy-background-color: var(--bg);
+  --xy-background-pattern-color: rgb(var(--fg-subtle-rgb) / 0.22);
+
+  --xy-edge-stroke: rgb(var(--fg-subtle-rgb) / 0.55);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--ember-accent);
+  --xy-connectionline-stroke: var(--ember-accent);
+  --xy-connectionline-stroke-width: 1.5;
+
+  --xy-selection-background-color: rgb(var(--ember-500-rgb) / 0.06);
+  --xy-selection-border: 1px dashed var(--ember-accent);
+
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-2);
+  --xy-controls-button-color: var(--fg-muted);
+  --xy-controls-button-color-hover: var(--fg);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: var(--elev-1);
+
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: rgb(var(--bg-rgb) / 0.6);
+  --xy-minimap-mask-stroke-color: var(--border-strong);
+  --xy-minimap-node-background-color: var(--surface-3);
+  --xy-minimap-node-stroke-color: transparent;
+
+  --xy-handle-background-color: var(--surface);
+  /* 端口圈与连线同色：线接进端口是一根完整的线；border-strong 在深色下对底色只有约 1.5:1，端口几乎看不见 */
+  --xy-handle-border-color: var(--xy-edge-stroke);
+  --xy-attribution-background-color: transparent;
+}
+
+.canvas-flow .react-flow__node {
+  /* 卡片自己画外框与选中态；去掉 React Flow 的默认 outline */
+  outline: none;
+}
+
+.canvas-flow .react-flow__panel {
+  margin: var(--space-4);
+}
+
+/* Tab 键聚焦到节点时要看得见（鼠标点选不出现）：使用随主题变化的红色外描边，和选中外环分开 */
+.canvas-flow .react-flow__node:focus-visible > [data-node-type] {
+  outline: 2px solid var(--ember-accent);
+  outline-offset: 2px;
+}
+
+/* 框选结束后 React Flow 会留一个方角框套住选中的节点。多选只用卡片自己的选中外环表达，
+   与 ⌘ / Ctrl 点选一致，这个框不画出来；它盖在节点之上，也不接收点击，否则包围盒里的卡片、
+   下拉与端口都点不中。整组拖动靠拖任一选中卡片，方向键仍可移动（框获得焦点，不靠指针）。 */
+.canvas-flow .react-flow__nodesselection-rect {
+  background: transparent;
+  border-color: transparent;
+  pointer-events: none;
+}
+
+.canvas-flow .react-flow__edge.selected .react-flow__edge-path,
+.canvas-flow .react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke-width: 2;
+}
+
+.canvas-flow .react-flow__connection-path {
+  stroke-dasharray: var(--space-1) var(--space-1);
+}
+
+.canvas-flow .canvas-port {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-width: 2px;
+  transition: border-color var(--dur-instant) var(--ease-move);
+}
+
+/* 端口亮 ember 只表示两件事：「从这里能拖出连线」（connectablestart）与「松手就能接上」（valid，已过连线规则）。
+   拖线经过不合规的输入端不亮，原因由指针旁的说明给出。 */
+.canvas-flow .canvas-port.connectablestart:hover,
+.canvas-flow .canvas-port.valid {
+  border-color: var(--ember-accent);
+}
+
+.canvas-flow .canvas-port--off {
+  opacity: 0.4;
+}
+
+/* React Flow 对不能起线的端口关掉了指针事件；可编辑时打开，让「不可用」光标真的出现。按下既不起线也不拖动卡片。 */
+.canvas-flow .canvas-port--off.connectable {
+  pointer-events: all;
+  cursor: not-allowed;
+}
+
+/* 只读查看：不能起线也不能接线，端口不再画成能拖的空心插口，缩成与连线同色的 4px 实心点，只标出连线接到卡片的位置。
+   不能直接隐藏：React Flow 按端口外缘算连线端点，端口看不见时线会停在卡片外、断开一截。 */
+.canvas-flow .canvas-port--readonly {
+  width: var(--space-1);
+  height: var(--space-1);
+  min-width: var(--space-1);
+  min-height: var(--space-1);
+  border-width: 0;
+  background-color: var(--xy-edge-stroke);
+}
+
+.canvas-flow .react-flow__minimap-node.canvas-minimap-generate {
+  fill: rgb(var(--ember-500-rgb) / 0.6);
+}
+
+/* 悬停连线加深一点：告诉用户这根线能点选（选中后 Delete 断开）；选中的线悬停仍是 ember */
+.canvas-flow .react-flow__edge:hover .react-flow__edge-path {
+  stroke: rgb(var(--fg-subtle-rgb) / 0.9);
+}
+
+.canvas-flow .react-flow__edge.selected:hover .react-flow__edge-path {
+  stroke: var(--ember-accent);
+}
+
+/* 拖线中：起点端口保持 ember，与从它拉出的 ember 虚线连成一体（指针离开后 :hover 就没了） */
+.canvas-flow .react-flow__handle.connectingfrom {
+  border-color: var(--ember-accent);
+}
+
+/* 连线菜单开着时松手处的「将来的输入端」：与端口同尺寸（12 = 半径 5 + 2 描边），ember 描边 */
+.canvas-flow .canvas-pending-port {
+  fill: var(--surface);
+  stroke: var(--ember-accent);
+  stroke-width: 2;
+}
+
+/* 拖空白处是框选（selectionOnDrag）：React Flow 这时给空白处手指光标，像在说「能点」；换回普通箭头。
+   按住空格时没有 .selection、是 .draggable 的抓手；中键平移中是 .dragging 的抓紧手，不覆盖。 */
+.canvas-flow .react-flow__pane.selection:not(.dragging) {
+  cursor: default;
+}
+
+/* 左下角的操作提示（GestureHint）：与缩放控件同在左下角，排在它右边（控件 28 宽 = 按钮 26 + 边框，留 8 左右的间隔），
+   提示高 28、底边与控件对齐，正好和最下面的「看全图」按钮同一行。 */
+.canvas-flow .canvas-gesture-hint {
+  margin-left: calc(var(--space-12) + var(--space-1));
+}
+
+/* 矮窗口（画布区不到约 590 高）里，垂直居中的左侧工具栏会压到左下角的缩放控件：缩放控件右移到工具栏旁边，
+   操作提示跟着右移。只在可编辑画布上（只读没有工具栏）。44rem 是视口高度：画布区 = 视口 - 顶部导航与画布顶栏约 112。 */
+@media (max-height: 44rem) {
+  .canvas-flow--editable .react-flow__controls {
+    margin-left: calc(var(--space-16) + var(--space-4));
+  }
+
+  .canvas-flow--editable .canvas-gesture-hint {
+    margin-left: calc(var(--space-16) + var(--space-4) + var(--space-8) + var(--space-1));
+  }
+}

@@ -1,0 +1,370 @@
+{
+  "src/features/admin/model-policy/AdminModelPolicyPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/features/admin/model-policy/useModelPolicy.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/features/admin/projects/ProjectFormDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/teams/TeamManagementPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/features/admin/teams/components/BulkAddMembersDialog.tsx": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/teams/components/CreatePrimaryTeamDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/teams/components/CreateSecondaryTeamDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/teams/components/RenameTeamDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/usage/AdminUsagePage.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/features/admin/usage/components/UserWorkSwitcher.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/usage/hooks/useActiveProjects.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/features/admin/users/UserManagementPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/users/components/ChangeRoleDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/admin/users/components/ChangeTeamDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/api-tokens/components/ApiTokenSettings.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/features/api-tokens/components/CreateApiTokenDialog.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/auth/pages/CallbackPage.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/digital-human/components/AvatarPromptForm.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/features/digital-human/components/VoicePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/features/digital-human/hooks/useAvatarForm.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/digital-human/hooks/useTtsPreview.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/discover/components/DiscoverCard.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/features/discover/components/DiscoverLightbox.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/discover/hooks/useDiscoverFilters.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/features/discover/mediaQuality.ts": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "src/features/home-hero/hooks/useHeroWallAssets.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/features/home-inspiration/components/InspirationWall.tsx": {
+    "react-hooks/refs": {
+      "count": 3
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/features/image-to-video/components/InputAssetPicker.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/features/image-to-video/components/InputAudioPicker.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/features/image-to-video/components/InputVideoPicker.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/features/image-to-video/components/MultiAssetPicker.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/features/image-to-video/hooks/useFlashOnNew.ts": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/library/components/AssetCard.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    },
+    "react-hooks/preserve-manual-memoization": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "src/features/library/components/AssetPreviewModal.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/features/library/hooks/useLibraryQuery.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/features/reuse-generation/useEditAssetCommandFromUrl.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/reuse-generation/useReuseCommandFromUrl.ts": {
+    "react-hooks/refs": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/shared/project-context/useProjectContext.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/text-to-image/hooks/useGenerationSSE.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/text-to-speech/hooks/useVoicePreview.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/text-to-video/components/PromptForm.tsx": {
+    "no-useless-assignment": {
+      "count": 2
+    }
+  },
+  "src/features/text-to-video/hooks/useT2VForm.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/features/toolkit/components/SpriteSourcePicker.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/lib/api.ts": {
+    "@typescript-eslint/no-unused-expressions": {
+      "count": 2
+    }
+  },
+  "src/shared/components/InFlightTasksIndicator.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/shared/components/VersionUpdateBanner.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/shared/components/forge/AssetViewer.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/shared/components/forge/Button.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/shared/components/forge/Checkbox.tsx": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    }
+  },
+  "src/shared/components/forge/Dialog.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 8
+    }
+  },
+  "src/shared/components/forge/ExpandableText.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/shared/components/forge/PreviewMedia.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/shared/components/forge/ProjectIcon.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/shared/components/forge/ProviderIcon.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "src/shared/components/forge/Select.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 3
+    }
+  },
+  "src/shared/components/forge/WorkAttributionBadges.tsx": {
+    "react-refresh/only-export-components": {
+      "count": 1
+    }
+  },
+  "src/shared/hooks/useEntranceStagger.ts": {
+    "react-hooks/refs": {
+      "count": 8
+    }
+  },
+  "src/shared/hooks/useGenerationFormBase.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 5
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 5
+    }
+  },
+  "src/shared/hooks/useInfiniteScroll.ts": {
+    "react-hooks/refs": {
+      "count": 1
+    }
+  },
+  "src/shared/loading/EmberSparks.tsx": {
+    "react-hooks/purity": {
+      "count": 5
+    }
+  },
+  "src/shared/loading/ForgeShimmer.tsx": {
+    "@typescript-eslint/no-empty-object-type": {
+      "count": 1
+    }
+  },
+  "src/shared/loading/TriviaCarousel.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/shared/notifications/useNotificationStream.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "src/shared/theme/useTheme.ts": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  }
+}
