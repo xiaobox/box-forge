@@ -1,0 +1,107 @@
+# Self-contained storyboard demo. Only the web UI and media port bind to localhost.
+name: box-forge-sunset
+
+x-demo: &demo
+  BOX_FORGE_DATABASE_URL: postgresql+asyncpg://box:box@pg:5432/box_forge
+  BOX_FORGE_REDIS_URL: redis://redis:6379/0
+  BOX_FORGE_JWT_SECRET: local-sunset-demo-only-never-use-in-production
+  BOX_FORGE_S3_PUBLIC_ENDPOINT_URL: http://localhost:9010
+  BOX_FORGE_S3_CORS_ALLOWED_ORIGINS: http://localhost:5174
+  BOX_FORGE_DEV_AUTH_ENABLED: "true"
+  BOX_FORGE_ADMIN_FEISHU_OPEN_IDS: ou_demo_artist
+  BOX_FORGE_CANVAS_ENABLED: "true"
+  BOX_FORGE_CANVAS_BUILTIN_EXAMPLES_SYNC_ENABLED: "true"
+  BOX_FORGE_OPENAI_BASE_URL: http://artboard:8765/v1
+  BOX_FORGE_OPENAI_TEXT_MODELS: Storyboard
+  BOX_FORGE_OPENAI_IMAGE_MODELS: Keyframe
+  BOX_FORGE_DISCOVERY_PROVIDER: disabled
+
+x-backend: &backend
+  image: box-forge-sunset-api:local
+  pull_policy: never
+  environment: *demo
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+    minio: { condition: service_healthy }
+    artboard: { condition: service_started }
+
+services:
+  pg:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: box
+      POSTGRES_PASSWORD: box
+      POSTGRES_DB: box_forge
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "box", "-d", "box_forge"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    volumes: ["queue:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: box
+      RUSTFS_SECRET_KEY: box-minio-pw
+    ports: ["127.0.0.1:9010:9000"]
+    volumes: ["media:/data"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/health"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+
+  migrate:
+    image: box-forge-sunset-api:local
+    build:
+      context: ../box-forge-api
+      args: { INSTALL_MATTING: "false" }
+    environment: *demo
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      pg: { condition: service_healthy }
+
+  artboard:
+    image: box-forge-sunset-api:local
+    pull_policy: never
+    read_only: true
+    working_dir: /demo
+    volumes: ["./sunset-express:/demo:ro"]
+    command: ["uvicorn", "gateway:app", "--host", "0.0.0.0", "--port", "8765"]
+
+  api:
+    <<: *backend
+    volumes: ["./sunset-express/template:/app/app/canvas/builtin_examples/data:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 4s
+      timeout: 4s
+      retries: 25
+
+  worker:
+    <<: *backend
+    command: ["arq", "app.workers.settings.WorkerSettings"]
+
+  web:
+    build: ../box-forge-web
+    environment:
+      VITE_API_PROXY_TARGET: http://api:8000
+    ports: ["127.0.0.1:5174:5173"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db:
+  queue:
+  media:

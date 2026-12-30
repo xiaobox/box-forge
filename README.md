@@ -1,14 +1,88 @@
-# box-forge
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
 
-一个支持自托管的 AI 创作工作台。可以在画布上连接文本、图片、视频和语音节点，按依赖运行任务，管理作品、提示词和团队的模型权限。默认使用红黑深色主题，也可以切换到浅色或跟随系统。
+![box-forge · AI Creative Studio｜日落号列车驶过海岸、山谷和城市的三张分镜](screenshots/sunset-express.jpg)
 
-![box-forge 红黑主题首页](screenshots/home.png)
+<h1 align="center">一张画布，串起分镜、图像、视频和配音</h1>
 
-前端使用 React 和 TypeScript，后端使用 FastAPI 和 arq。PostgreSQL 保存任务与作品记录，Redis 负责任务队列和事件通知，媒体文件存放在 S3 兼容存储中。
+<p align="center">
+  <a href="#核心功能"><strong>功能</strong></a> ·
+  <a href="#分镜实战">演示</a> ·
+  <a href="#本地试用">本地运行</a> ·
+  <a href="#模型接入">模型</a> ·
+  <a href="DEPLOYMENT.md">部署</a> ·
+  <a href="LICENSE">MIT</a>
+</p>
 
-## 本地快速开始
+**box-forge 是一款可自托管的开源 AI 创作工作台。** 设计师可以用参考图改海报，视频创作者可以从分镜做出短片、配音或数字人口播。团队可以把常用流程存成模版，连同素材和提示词一起复用。
 
-准备好 Git 和带 Compose v2 的 Docker，确保本机的 5173、8000、5432、6379、9000 和 9001 端口可用。首次构建需要联网下载镜像和依赖，无需云账号或模型密钥。
+**三个镜头，只改中间那一张。** 把《日落号》第二镜的提示词从落日改成雪夜，点「运行全部」。提交前你就能看到，这次只生成 1 张图，脚本和另外两张分镜都沿用。
+
+**[用 Docker 试跑《日落号》 →](#本地试用)** 自带画布和插画，无需 GPU、云账号或密钥。
+
+## 核心功能
+
+- **画布工作流**　拖入文本、图片、视频或作品库素材，连到生成节点。可以单跑一个节点，也能按依赖运行整张画布，提前查看调用次数和可沿用的结果。
+- **图片生成与编辑**　从文字出图，用一张或多张参考图编辑构图、风格和细节。部分模型支持批量出图和透明背景。
+- **视频生成与编辑**　用文字、首帧、首尾帧或多张参考图设计镜头，也可以上传已有视频进行编辑。
+- **语音生成**　把旁白交给文字转语音模型，按语种挑选音色，调语速和情绪。部分模型支持用授权录音克隆音色。
+- **数字人口播**　上传一张人物图，配上音频或直接输入台词，生成唇形同步的口播视频。
+- **精灵拆分**　把一整张图标或游戏道具图去背、切分成独立的透明 PNG。可以单独下载，也能打包成 ZIP。
+
+各模型支持的输入与参数不同，界面会随模型切换。数字人和精灵拆分有独立入口。
+
+| 图片生成 · 对比同一项目的不同镜头 | 精灵拆分 · 导出 8 张独立贴纸 |
+| :---: | :---: |
+| [![图片生成工作台](screenshots/image-studio.png)](screenshots/image-studio.png) | [![精灵拆分工具](screenshots/sprite-extractor.png)](screenshots/sprite-extractor.png) |
+
+## 分镜实战
+
+> **创意简报**　用三个镜头，讲完一列红色列车从海边驶向城市的一天。画面采用复古旅行海报风格。
+
+把「故事梗概」和「画面风格」接到文本节点，再把分镜脚本同时连到三个图片节点。每个镜头有自己的提示词，可以独立修改。
+
+![画布实录，预览本次调用明细后，第二个镜头从落日变成雪夜，其余三个节点保留结果](screenshots/canvas-run.gif)
+
+| 操作 | 本次调用 | 沿用结果 |
+| --- | --- | --- |
+| 首次运行 | 1 次文本、3 次图片 | 无 |
+| 第二镜改为雪夜 | 1 次图片 | 脚本、海岸、城市 |
+| 不改动，再次预览 | 0 次 | 全部 4 个节点 |
+
+[查看画布大图](screenshots/canvas.png) · [查看运行前的调用明细](screenshots/run-preview.png)
+
+修改上游脚本时，依赖它的镜头可能都要重跑。上表来自这张画布的实测。`Storyboard` 和 `Keyframe` 是随仓库提供的[本地模拟接口](examples/sunset-express/gateway.py)，按关键词返回预写脚本和原创插画。画布调度、结果复用和文件存储都由应用实际执行。
+
+## 团队协作与作品管理
+
+- **下次接着改。** 在「我的作品」里找到成图，查看提示词和参数，再次生成。画布作品可以直接跳回产出它的节点。
+- **把流程交给同事。** 保存为模版后，同事可以预览流程、提示词与示例，带着输入素材和附件新建自己的画布。原画布保持不变。
+- **找回想要的风格。** 在发现页按团队、项目、模型和标签筛选，收藏作品，复用提示词风格。接入向量模型后还能做语义搜索。
+- **管理团队使用。** 按团队分配模型和功能权限，按项目、团队或成员查看并导出生成任务数和作品数。
+
+## 本地试用
+
+准备 Git 和带 Compose v2 的 Docker。首次构建需联网下载依赖。两套环境可以独立运行，任选其一即可。
+
+### 复现上面的分镜演示
+
+```bash
+git clone https://github.com/xiaobox/box-forge.git
+cd box-forge
+docker compose -f examples/compose.yml up -d --build
+```
+
+1. 打开 [localhost:5174](http://localhost:5174)，保留默认身份，点 **Dev Login**。进入「画布 → 模版库」，点「日落号 / Sunset Express → 通过模版新建画布 → 创建」。
+2. 点击「故事梗概」，填入 `一列红色列车，从海边驶向城市。用三个镜头，讲完一天的旅程。` 在「画面风格」选择「复古旅行海报」。
+3. 点「运行全部 → 开始运行」。等三张图出现后，点击「02 山谷」，把提示词改为 `大雪，蓝色暮光照在高架桥上。` 点击画布空白处保存。
+4. 再点「运行全部 → 查看明细」，确认只生成一张。点「开始运行」，看落日换成雪夜。
+
+[示例环境](examples/compose.yml)单独使用 5174 和 9010 端口、本地模拟接口及独立数据卷。用 `docker compose -f examples/compose.yml down` 停止。要接自己的模型，请使用下面的默认环境。
+
+### 启动默认工作台
+
+已克隆仓库的读者在项目根目录执行最后一行即可。
 
 ```bash
 git clone https://github.com/xiaobox/box-forge.git
@@ -16,97 +90,69 @@ cd box-forge
 docker compose up -d --build
 ```
 
-1. 打开 [localhost:5173](http://localhost:5173)，保留预填的 `ou_demo_artist`，点击 **Dev Login**。
-2. 进入「图片生成」，选择 **Mock Image (dev)**，输入任意提示词并提交。到「我的作品」查看或下载红色盒子示例图。
-3. 也可以试试 **Mock Video (dev)** 的三秒短片，或在画布里使用 **Mock Text (dev)** 回显文本。这些模型只用于体验工作流，不执行 AI 推理。真实模型接入方式见下文。
+打开 [localhost:5173](http://localhost:5173)，保留预填的演示账号，点击 **Dev Login**。默认环境不加载《日落号》模版。
 
-> **开发登录仅限可信本机。** 演示身份是管理员，开发凭据公开且可预测。服务端口默认只绑定 127.0.0.1。请勿将这套配置通过端口转发、隧道或反向代理开放给其他人。
+**试试生成和下载。** 进入「图片生成」，选择 `Mock Image (dev)`，输入任意提示词，点「开始锻造」。内置模拟模型会回显文本、绘制红色盒子或生成三秒示例视频，无需 AI 推理。
 
-下图是演示账号在本机一次生成四张示例图的结果。
+**拆一张贴纸图。** 打开「工具箱 → 精灵拆分」，上传仓库里的 [`examples/travel-stickers.png`](examples/travel-stickers.png)，保持默认参数，点击「开始提取」。你会得到 8 张可单独下载的透明 PNG，全程无需模型服务。
 
-![图片生成工作台，左侧为提示词与参数，右侧为刚完成的四张本地示例图](screenshots/generation.png)
+<details>
+<summary>查看本地演示截图和常用命令</summary>
 
-Compose 启动 PostgreSQL 16（含 pgvector）、Redis 7、RustFS、API、worker 和网页。一次性的 `migrate` 容器退出码为 0 表示数据库初始化成功。存储服务在 Compose 网络中使用 `minio` 作为兼容服务名。
+![模拟图片模型的生成界面](screenshots/generation.png)
 
-| 常用操作 | 命令或地址 |
-| --- | --- |
-| 查看服务状态 | `docker compose ps -a` |
-| 排查启动和任务错误 | `docker compose logs --tail=100 migrate api worker web` |
-| 查看 API 定义 | [Swagger UI](http://localhost:5173/docs) |
-| 停止，保留数据 | `docker compose down` |
-| 再次启动 | `docker compose up -d` |
+[查看首页](screenshots/home.png) · [本地 API 文档](http://localhost:5173/docs)
 
-数据库、队列和对象使用命名卷。删除卷会丢失本地数据。页面能打开但无法预览作品时，检查浏览器能否访问 `localhost:9000`。如需换端口，请同步修改映射和 `BOX_FORGE_S3_PUBLIC_ENDPOINT_URL`。
+```bash
+docker compose ps -a
+docker compose logs --tail=100 migrate api worker web
+docker compose down
+```
 
-## 连接真实模型
+首次迁移容器 `migrate` 正常退出时显示 `Exited (0)`。停止后数据保存在 Docker 命名卷中。再次运行 `docker compose up -d` 即可。
 
-首次自定义配置时把 [.env.example](.env.example) 复制为根目录的 `.env`，仅填写要启用的项目。保留现有的 `.env`。修改后执行 `docker compose up -d --build`。密钥只交给后端，不要放入前端环境变量或提交到仓库。外部模型可能收费，提示词和相关素材会发送到配置的服务。
+</details>
 
-API 和 worker 必须使用相同的配置。新模型同样受团队模型权限控制，未分配团队的普通账号没有模型权限。
+> [!WARNING]
+> 演示账号有管理员权限，开发登录允许自报身份。请只在可信本机使用，切勿把演示端口暴露到公网。对外部署请使用[生产配置](DEPLOYMENT.md#生产部署)。
+
+## 模型接入
+
+可同时使用多个服务。只配置需要的部分，**UCloud 可选**。真实调用可能产生费用，提示词和相关素材会发给你选择的服务。
+
+| 任务 | 可选接入方式 | 代表模型 |
+| --- | --- | --- |
+| 文本与分镜 | OpenAI 兼容接口、UCloud | 自选聊天模型、Qwen、Gemini |
+| 图片与编辑 | OpenAI 兼容文生图、UCloud | GPT Image、FLUX、Seedream、Qwen Image |
+| 视频与编辑 | UCloud | Seedance、Kling、Veo、Wan、MiniMax H3 |
+| 文字转语音 | UCloud | Qwen TTS、MiniMax Speech、IndexTTS |
+| 数字人 | 可灵官方 API | Kling Avatar 标准版、专业版 |
+
+[UCloud 适配器](box-forge-api/app/providers/ucloud/_registry.py) 当前启用 74 个调用入口，涵盖 30 个图片、36 个视频、6 个语音和 2 个文本入口。同一模型的不同生成方式分开计数。
+
+通用接口支持纯文本聊天和单张文生图。编辑、视频、语音和数字人使用各自的专用接口。可用型号取决于服务商和账号权限。
+
+**接入自己的网关。** 在默认工作台首次配置时将 [`.env.example`](.env.example) 复制为 `.env`，填入网关地址和上游模型名，再执行 `docker compose up -d`。
 
 ```dotenv
-BOX_FORGE_OPENAI_BASE_URL=https://gateway.example.com/compat/v1
+BOX_FORGE_OPENAI_BASE_URL=https://gateway.example.com/v1
 BOX_FORGE_OPENAI_API_KEY=
-BOX_FORGE_OPENAI_PROXY=
-BOX_FORGE_OPENAI_TEXT_MODELS=writer,local/chat:latest
-BOX_FORGE_OPENAI_IMAGE_MODELS=paint
+BOX_FORGE_OPENAI_TEXT_MODELS=your-chat-model
+BOX_FORGE_OPENAI_IMAGE_MODELS=your-image-model
 ```
 
-将示例替换为自己的 API 根路径及上游模型名。按需填入 Bearer 密钥和 HTTP 代理。根路径应包含所需的版本前缀，不含具体动作、用户信息、查询或片段。只有服务允许匿名调用时才留空密钥。模型按逗号分隔，留空的类别不注册。名称可含字母、数字、点、下划线、冒号、斜杠和短横线，加上平台前缀后最长 64 个字符。
+只用文本时可留空图片模型，反之亦然。需要鉴权时请在本地填写密钥，切勿提交 `.env`。
 
-| 入口 | 例子 | 接口要求 |
-| --- | --- | --- |
-| 画布文本生成 | `openai/text/writer` | POST `/chat/completions`，纯文本输入，读取 `choices[0].message.content` |
-| 图片生成、画布图片节点 | `openai/image/paint` | POST `/images/generations`，传 `model`、`prompt`、`n=1`，读取单张 `data[0].b64_json`，支持 PNG、JPEG、WebP |
+## 自托管与开发
 
-这两类入口每次接受最多 4000 字符的纯文字提示，不支持参考素材、额外模型参数或只返回图片 URL 的服务。网关必须支持表中的请求与响应结构。上游模型名不带平台前缀。
+前端为 React + TypeScript，后端为 FastAPI + arq。Docker Compose 自带 PostgreSQL、Redis 和 RustFS，也可以使用独立的数据库和 S3 兼容存储。
 
-容器访问宿主机上的模型服务时，Docker Desktop 可以使用 `http://host.docker.internal:端口/v1`。容器里的 `localhost` 指向容器自身。
+[部署与模型配置](DEPLOYMENT.md) · [API 调用示例](DEPLOYMENT.md#调用-api) · [OpenAPI](box-forge-api/openapi.json) · [前端源码](box-forge-web) · [后端源码](box-forge-api) · [运行测试](DEPLOYMENT.md#运行测试)
 
-UCloud 可与兼容网关同时使用。填写 `BOX_FORGE_UCLOUD_API_KEY`，按需覆盖 `BOX_FORGE_UCLOUD_BASE_URL` 和 `BOX_FORGE_UCLOUD_PROXY`。密钥留空时不注册 UCloud 模型。视频、语音、参考图编辑及其他专用接口继续使用已有适配器。数字人仍需独立的可灵凭据。UCloud 监控和费用日报默认关闭。
+## 参与项目
 
-### 打标和语义搜索
+用 box-forge 做出了喜欢的工作流？欢迎在 [Issues](https://github.com/xiaobox/box-forge/issues) 分享脱敏的画布截图、希望接入的模型或遇到的问题。请勿上传密钥、私有素材和带签名的下载链接。
 
-`BOX_FORGE_DISCOVERY_PROVIDER` 决定作品缩略图、提示词和搜索内容会发往哪里。配置生成模型不会自动把这些数据转给兼容网关。
+如果它帮你省下了一轮重复生成，欢迎给 [box-forge](https://github.com/xiaobox/box-forge) 点一颗 **Star**。
 
-| 取值 | 行为 |
-| --- | --- |
-| `disabled` | 只做数据库精确搜索，不调用打标、向量或重排模型 |
-| `ucloud`（默认） | 使用 UCloud 的密钥、地址及代理，无密钥时只做本地搜索 |
-| `openai` | 显式复用上面的兼容网关配置，可单独用于打标和搜索，必须填写根地址 |
-
-自行选择 `openai` 时请同时设置下列模型名，不能假设网关提供默认型号。
-
-- `BOX_FORGE_AUTO_TAG_MODEL` 需支持图文消息，`BOX_FORGE_AUTO_TAG_ADJUDICATOR_MODEL` 用于整理标签。关闭 `BOX_FORGE_AUTO_TAG_ENABLED` 会停止打标和补扫，检索由上面的独立选项控制。
-- `BOX_FORGE_AUTO_TAG_EMBEDDING_MODEL` 需支持 `/embeddings` 和 `dimensions=1024`。切换向量模型后需重新计算存量向量，避免混用不同向量空间。
-- `BOX_FORGE_SEARCH_RERANK_MODEL` 需要 `/rerank` 扩展，返回 `results[].index` 和 `relevance_score`。网关不提供此扩展时将变量显式设为空。
-
-## 生产基础设施
-
-从 [.env.prod.example](.env.prod.example) 复制到 `.env.prod`，替换所有示例值，限制文件权限为 600。通过以下命令只验证配置，避免输出已展开的密钥。
-
-```bash
-docker compose -f docker-compose.prod-cloud.yml --env-file .env.prod config --quiet
-```
-
-1. 提供 PostgreSQL 16（启用 vector 和 pg_stat_statements 扩展）与 Redis 地址，分别写入 `BOX_FORGE_DATABASE_URL`、`BOX_FORGE_REDIS_URL`。数据库需要预先创建并支持相应迁移。每个环境使用独立的数据库、Redis 和存储空间。
-2. 配置 `BOX_FORGE_S3_ENDPOINT_URL`、`S3_ACCESS_KEY`、`S3_SECRET_KEY`、`S3_BUCKET`、`S3_REGION` 和 `S3_USE_PATH_STYLE`，所有键都带 `BOX_FORGE_` 前缀。默认按路径寻址。启用虚拟主机寻址时需要桶名可用于 DNS，并关闭同源路径代理。
-3. `BOX_FORGE_S3_PUBLIC_ENDPOINT_URL` 用于浏览器和模型上游读取签名 URL。与服务端相同时可留空。端点是含协议、无桶名、无路径和结尾斜杠的地址。生产使用 HTTPS。存储应允许对象读写、删除、列表和服务端复制。
-4. 生产默认 `BOX_FORGE_S3_MANAGE_BUCKET=false`，使用预建私有桶，不自动建桶或覆盖跨域规则。浏览器直连时须允许前端来源的 GET、PUT、HEAD，允许请求头 `*` 并暴露 ETag。开发默认自动管理。开启自动管理时仅在桶明确不存在时尝试创建，并根据 `BOX_FORGE_S3_CORS_ALLOWED_ORIGINS` 更新跨域规则。
-5. 可选同源代理设置为 `BOX_FORGE_S3_PUBLIC_PROXY_PREFIX=https://你的域名/objects`，仅用于路径寻址。Caddy 从环境读取桶名和公网端点。可选 CLI 发布源 `BOX_FORGE_CLI_DOWNLOAD_ORIGIN` 填不含路径的 HTTPS 域名。未配置的路由返回 404。代理会剥离浏览器的 Cookie 和 Authorization。
-6. 设置 `DOMAIN`、`LE_EMAIL`、飞书 OAuth、管理员、随机 JWT 密钥和 监控访问凭据。Linux 服务器的持久化挂载点由 `BOX_FORGE_DATA_ROOT` 指定，默认 `/data`。如需使用监控服务，另行启用 `--profile monitoring`。该配置包含特权运行的 cAdvisor 和主机目录挂载，启用前请审查相关权限。
-
-生产部署参考 [docker-compose.prod-cloud.yml](docker-compose.prod-cloud.yml)。该配置使用飞书 OAuth，关闭开发登录和模拟模型。配置文件中的 `CHANGE_ME` 等均为示例，部署前务必更换。在独立数据库上验证迁移并做好备份。AI 去背需要额外依赖与自备的模型文件。语音试听素材和预置画布示例不随源码分发。
-
-## 运行测试
-
-前端需要 Node.js 22 和 pnpm 10。后端需要 uv、Python 3.12、FFmpeg 和可创建独立测试库的本地 PostgreSQL。先启动上面的 Compose 服务。测试数据库默认名为 `box_forge_test`，请勿指向业务库。
-
-```bash
-(cd box-forge-web && pnpm install --frozen-lockfile && pnpm build && pnpm test)
-(cd box-forge-api && uv sync --locked && uv run pytest)
-```
-
-## 许可
-
-项目代码采用 [MIT 许可证](LICENSE)。第三方模型和服务需按各自条款使用。
+代码采用 [MIT 许可证](LICENSE)。第三方模型与服务遵循各自的使用条款。

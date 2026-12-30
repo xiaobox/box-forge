@@ -1,0 +1,194 @@
+{
+  "format": 1,
+  "examples": [
+    {
+      "key": "sunset-express",
+      "order": 1,
+      "title": "日落号 / Sunset Express",
+      "snapshot": {
+        "edges": {
+          "one": {
+            "source": "plan",
+            "target": "first"
+          },
+          "two": {
+            "source": "plan",
+            "target": "middle"
+          },
+          "look": {
+            "source": "style",
+            "target": "plan"
+          },
+          "brief": {
+            "source": "input",
+            "target": "plan"
+          },
+          "three": {
+            "source": "plan",
+            "target": "last"
+          }
+        },
+        "nodes": {
+          "last": {
+            "x": 705,
+            "y": 624,
+            "data": {
+              "images": [],
+              "params": {},
+              "prompt": "入夜，沿江驶入霓虹城市。",
+              "family_id": "openai/image/Keyframe",
+              "text_order": [
+                "three"
+              ]
+            },
+            "name": "03    城市  ·  City",
+            "type": "gen_image"
+          },
+          "plan": {
+            "x": 320,
+            "y": 339,
+            "data": {
+              "images": [],
+              "prompt": "保持列车造型一致，按时间写出三个镜头。",
+              "model_id": "openai/text/Storyboard",
+              "text_order": [
+                "brief",
+                "look"
+              ]
+            },
+            "name": "分镜脚本  ·  Storyboard",
+            "type": "gen_text"
+          },
+          "first": {
+            "x": 705,
+            "y": 0,
+            "data": {
+              "images": [],
+              "params": {},
+              "prompt": "清晨，驶过灯塔与蓝色海湾。",
+              "family_id": "openai/image/Keyframe",
+              "text_order": [
+                "one"
+              ]
+            },
+            "name": "01    海岸  ·  Coast",
+            "type": "gen_image"
+          },
+          "input": {
+            "x": 0,
+            "y": 307,
+            "data": {
+              "text": "一列红色列车，从海边驶向城市。\n用三个镜头，讲完一天的旅程。"
+            },
+            "name": "故事梗概  ·  Brief",
+            "type": "text"
+          },
+          "style": {
+            "x": 0,
+            "y": 480,
+            "data": {
+              "options": [
+                "复古旅行海报",
+                "水彩",
+                "木刻"
+              ],
+              "selected": "复古旅行海报"
+            },
+            "name": "画面风格  ·  Look",
+            "type": "dropdown"
+          },
+          "middle": {
+            "x": 705,
+            "y": 312,
+            "data": {
+              "images": [],
+              "params": {},
+              "prompt": "黄昏，列车穿过山谷里的石拱桥。",
+              "family_id": "openai/image/Keyframe",
+              "text_order": [
+                "two"
+              ]
+            },
+            "name": "02    山谷  ·  Valley",
+            "type": "gen_image"
+          }
+        }
+      },
+      "examples": {
+        "plan": {
+          "asset_id": "02807163-e492-517c-bbf5-57df32e17d3a",
+          "media": "text",
+          "generated_at": "2026-12-30T09:03:10+00:00"
+        },
+        "first": {
+          "asset_id": "66a0700d-ecf0-553b-84ff-e47b219b2d49",
+          "media": "image",
+          "generated_at": "2026-12-30T09:03:11+00:00"
+        },
+        "last": {
+          "asset_id": "9d333c81-86d2-5527-b4a3-08389618fb92",
+          "media": "image",
+          "generated_at": "2026-12-30T09:03:12+00:00"
+        },
+        "middle": {
+          "asset_id": "7f13b96c-4ed5-5128-afad-05795504453f",
+          "media": "image",
+          "generated_at": "2026-12-30T09:03:13+00:00"
+        }
+      },
+      "assets": [
+        {
+          "media": "text",
+          "mime_type": "text/plain; charset=utf-8",
+          "name": "story.txt",
+          "original": {
+            "file": "sunset-express/story.txt",
+            "size": 156,
+            "sha256": "3eeeb4691810d69ae7947481e72762513f10987071db792f9d8e76b5cdec5a99"
+          },
+          "text_excerpt": "红色列车驶向落日，窗外从海岸变成群山，最后停在一座灯火通明的城市。\n\n保持同一列车与构图，用天色推进时间。",
+          "id": "02807163-e492-517c-bbf5-57df32e17d3a"
+        },
+        {
+          "media": "image",
+          "mime_type": "image/jpeg",
+          "name": "coast.jpg",
+          "original": {
+            "file": "sunset-express/coast.jpg",
+            "size": 277895,
+            "sha256": "8e313c30e617bf9d2b3a9eb60037578fc694604997ca08e91c3f72274480749a"
+          },
+          "width": 1200,
+          "height": 700,
+          "id": "66a0700d-ecf0-553b-84ff-e47b219b2d49"
+        },
+        {
+          "media": "image",
+          "mime_type": "image/jpeg",
+          "name": "city.jpg",
+          "original": {
+            "file": "sunset-express/city.jpg",
+            "size": 296192,
+            "sha256": "2bfd3e1ff7e73eeea970ec8a52df538274bcd55ec419e7c4ea6ace6bd56a080f"
+          },
+          "width": 1200,
+          "height": 700,
+          "id": "9d333c81-86d2-5527-b4a3-08389618fb92"
+        },
+        {
+          "media": "image",
+          "mime_type": "image/jpeg",
+          "name": "bridge.jpg",
+          "original": {
+            "file": "sunset-express/bridge.jpg",
+            "size": 216355,
+            "sha256": "f1a4cacf809b234b3958910f3c03261b28063626f6389930a65fd3c51caaba45"
+          },
+          "width": 1200,
+          "height": 700,
+          "id": "7f13b96c-4ed5-5128-afad-05795504453f"
+        }
+      ]
+    }
+  ]
+}
