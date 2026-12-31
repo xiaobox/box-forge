@@ -1,122 +1,118 @@
-/* Each theme uses RGB channels for Tailwind opacity variants and the same
-   channels for CSS colors. Keep bg in sync with the browser theme color. */
+/* Neutrals carry the interface. Reserve the lime marker for the brand and
+   precise selections. The existing ember utilities are the primary action. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-rgb: 247 247 248;
-  --bg: rgb(var(--bg-rgb));
+  --bg-rgb: 252 252 251;
   --surface-rgb: 255 255 255;
-  --surface: rgb(var(--surface-rgb));
-  --surface-2-rgb: 240 239 241;
-  --surface-2: rgb(var(--surface-2-rgb));
-  --surface-3-rgb: 229 228 232;
-  --surface-3: rgb(var(--surface-3-rgb));
-  --border-rgb: 228 227 230;
-  --border: rgb(var(--border-rgb));
-  --border-strong-rgb: 201 199 204;
-  --border-strong: rgb(var(--border-strong-rgb));
-  --gallery-bg-rgb: 247 247 248;
-  --gallery-bg: rgb(var(--gallery-bg-rgb));
-  --fg-rgb: 23 23 26;
-  --fg: rgb(var(--fg-rgb));
-  --fg-muted-rgb: 72 72 79;
-  --fg-muted: rgb(var(--fg-muted-rgb));
-  --fg-subtle-rgb: 98 98 105;
-  --fg-subtle: rgb(var(--fg-subtle-rgb));
-  --error-rgb: 184 58 46;
-  --error: rgb(var(--error-rgb));
-  --warning-rgb: 154 91 8;
-  --warning: rgb(var(--warning-rgb));
-  --success-rgb: 47 122 69;
-  --success: rgb(var(--success-rgb));
-  --info-rgb: 38 100 204;
-  --info: rgb(var(--info-rgb));
+  --surface-2-rgb: 243 243 241;
+  --surface-3-rgb: 233 233 230;
+  --border-rgb: 226 226 222;
+  --border-strong-rgb: 201 202 196;
+  --gallery-bg-rgb: 248 248 246;
+  --fg-rgb: 26 26 24;
+  --fg-muted-rgb: 70 70 67;
+  --fg-subtle-rgb: 96 96 91;
+  --error-rgb: 163 55 69;
+  --warning-rgb: 135 83 4;
+  --success-rgb: 37 105 67;
+  --info-rgb: 49 92 162;
+  --fg-on-ember-rgb: 255 255 255;
+  --ember-400-rgb: 75 75 71;
+  --ember-500-rgb: 41 41 39;
+  --ember-600-rgb: 17 17 16;
+  --ember-700-rgb: 36 36 34;
+  --ember-text-rgb: 41 41 39;
+  --accent-rgb: 83 102 18;
+  --spark-text-rgb: 52 87 120;
+  --switch-knob-rgb: 255 255 255;
 
   --overlay: rgb(var(--bg-rgb) / 0.82);
-  --ember-text-rgb: var(--ember-700-rgb);
-  --ember-accent: var(--ember-500);
-  --spark-text-rgb: var(--spark-700-rgb);
-  --forge-glow: linear-gradient(120deg, var(--ember-500), var(--ember-600));
-  --header-hairline: 0 1px 0 0 rgb(0 0 0 / 0.08);
-  --elev-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.05);
-  --elev-2: 0 6px 18px rgb(0 0 0 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.07);
-  --elev-3: 0 18px 40px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.08);
+  --header-hairline: 0 1px 0 rgb(0 0 0 / 0.08);
+  --elev-1: 0 1px 3px rgb(20 20 14 / 0.06), 0 0 0 1px rgb(20 20 14 / 0.05);
+  --elev-2: 0 5px 16px rgb(20 20 14 / 0.07), 0 0 0 1px rgb(20 20 14 / 0.06);
+  --elev-3: 0 18px 48px -12px rgb(20 20 14 / 0.12), 0 0 0 1px rgb(20 20 14 / 0.08);
   --grain-blend: multiply;
   --grain-opacity: 0.08;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-rgb: 9 9 11;
-  --bg: rgb(var(--bg-rgb));
-  --surface-rgb: 20 20 22;
-  --surface: rgb(var(--surface-rgb));
-  --surface-2-rgb: 30 30 33;
-  --surface-2: rgb(var(--surface-2-rgb));
-  --surface-3-rgb: 42 42 47;
-  --surface-3: rgb(var(--surface-3-rgb));
-  --border-rgb: 40 40 45;
-  --border: rgb(var(--border-rgb));
-  --border-strong-rgb: 62 62 68;
-  --border-strong: rgb(var(--border-strong-rgb));
-  --gallery-bg-rgb: 6 6 8;
-  --gallery-bg: rgb(var(--gallery-bg-rgb));
-  --fg-rgb: 250 250 251;
-  --fg: rgb(var(--fg-rgb));
-  --fg-muted-rgb: 195 195 202;
-  --fg-muted: rgb(var(--fg-muted-rgb));
-  --fg-subtle-rgb: 161 161 170;
-  --fg-subtle: rgb(var(--fg-subtle-rgb));
-  --error-rgb: 217 120 108;
-  --error: rgb(var(--error-rgb));
-  --warning-rgb: 255 180 84;
-  --warning: rgb(var(--warning-rgb));
-  --success-rgb: 76 175 106;
-  --success: rgb(var(--success-rgb));
-  --info-rgb: 122 184 255;
-  --info: rgb(var(--info-rgb));
+  --bg-rgb: 22 22 22;
+  --surface-rgb: 32 32 32;
+  --surface-2-rgb: 39 39 39;
+  --surface-3-rgb: 51 51 50;
+  --border-rgb: 53 53 52;
+  --border-strong-rgb: 73 73 72;
+  --gallery-bg-rgb: 19 19 19;
+  --fg-rgb: 245 244 239;
+  --fg-muted-rgb: 205 205 200;
+  --fg-subtle-rgb: 176 176 171;
+  --error-rgb: 255 147 155;
+  --warning-rgb: 238 196 119;
+  --success-rgb: 135 215 168;
+  --info-rgb: 144 189 255;
+  --fg-on-ember-rgb: 27 27 25;
+  --ember-400-rgb: 216 216 209;
+  --ember-500-rgb: 245 244 239;
+  --ember-600-rgb: 223 223 217;
+  --ember-700-rgb: 44 44 41;
+  --ember-text-rgb: 241 241 234;
+  --accent-rgb: 218 247 103;
+  --spark-text-rgb: 172 203 232;
+  --switch-knob-rgb: 255 255 255;
 
   --overlay: rgb(var(--bg-rgb) / 0.72);
-  --ember-text-rgb: var(--ember-300-rgb);
-  --ember-accent: var(--ember-400);
-  --spark-text-rgb: var(--spark-300-rgb);
-  --forge-glow: linear-gradient(120deg, var(--ember-300), var(--ember-400) 65%, #F3273E);
-  --header-hairline: 0 1px 0 0 rgb(255 255 255 / 0.06);
+  --header-hairline: 0 1px 0 rgb(255 255 255 / 0.08);
+  --elev-1: 0 1px 3px rgb(0 0 0 / 0.20), 0 0 0 1px rgb(255 255 255 / 0.055);
+  --elev-2: 0 6px 18px rgb(0 0 0 / 0.24), 0 0 0 1px rgb(255 255 255 / 0.075);
+  --elev-3: 0 18px 46px -10px rgb(0 0 0 / 0.38), 0 0 0 1px rgb(255 255 255 / 0.085);
   --grain-blend: overlay;
-  --grain-opacity: 1;
+  --grain-opacity: 0.32;
 }
 
 :root {
-  /* Primary controls use red 500 with a white label. Text on a tinted
-     surface uses the theme-specific ember-text color. */
-  --fg-on-ember-rgb: 255 255 255;
-  --fg-on-ember: rgb(var(--fg-on-ember-rgb));
-  --switch-knob-rgb: 255 255 255;
-  --ember-50-rgb: 255 241 242;
-  --ember-50: rgb(var(--ember-50-rgb));
-  --ember-100-rgb: 255 224 227;
-  --ember-100: rgb(var(--ember-100-rgb));
-  --ember-200-rgb: 255 190 197;
-  --ember-200: rgb(var(--ember-200-rgb));
-  --ember-300-rgb: 255 130 144;
-  --ember-300: rgb(var(--ember-300-rgb));
-  --ember-400-rgb: 255 70 92;
-  --ember-400: rgb(var(--ember-400-rgb));
-  --ember-500-rgb: 217 31 53;
-  --ember-500: rgb(var(--ember-500-rgb));
-  --ember-600-rgb: 170 16 41;
-  --ember-600: rgb(var(--ember-600-rgb));
-  --ember-700-rgb: 136 13 34;
-  --ember-700: rgb(var(--ember-700-rgb));
+  --marker-rgb: 225 255 103;
+  --ember-50-rgb: 250 250 248;
+  --ember-100-rgb: 246 246 243;
+  --ember-200-rgb: 239 239 235;
+  --ember-300-rgb: 223 223 217;
+  --spark-300-rgb: 172 203 232;
+  --spark-500-rgb: 99 137 173;
+  --spark-700-rgb: 52 87 120;
+  --spark-800-rgb: 37 67 98;
 
-  /* Secondary status indicators and leaderboard medals. */
-  --spark-300-rgb: 122 184 255;
+  --bg: rgb(var(--bg-rgb));
+  --surface: rgb(var(--surface-rgb));
+  --surface-2: rgb(var(--surface-2-rgb));
+  --surface-3: rgb(var(--surface-3-rgb));
+  --border: rgb(var(--border-rgb));
+  --border-strong: rgb(var(--border-strong-rgb));
+  --gallery-bg: rgb(var(--gallery-bg-rgb));
+  --fg: rgb(var(--fg-rgb));
+  --fg-muted: rgb(var(--fg-muted-rgb));
+  --fg-subtle: rgb(var(--fg-subtle-rgb));
+  --fg-on-ember: rgb(var(--fg-on-ember-rgb));
+  --error: rgb(var(--error-rgb));
+  --warning: rgb(var(--warning-rgb));
+  --success: rgb(var(--success-rgb));
+  --info: rgb(var(--info-rgb));
+  --marker: rgb(var(--marker-rgb));
+  --ember-50: rgb(var(--ember-50-rgb));
+  --ember-100: rgb(var(--ember-100-rgb));
+  --ember-200: rgb(var(--ember-200-rgb));
+  --ember-300: rgb(var(--ember-300-rgb));
+  --ember-400: rgb(var(--ember-400-rgb));
+  --ember-500: rgb(var(--ember-500-rgb));
+  --ember-600: rgb(var(--ember-600-rgb));
+  --ember-700: rgb(var(--ember-700-rgb));
   --spark-300: rgb(var(--spark-300-rgb));
-  --spark-500-rgb: 74 141 255;
   --spark-500: rgb(var(--spark-500-rgb));
-  --spark-700-rgb: 38 100 204;
   --spark-700: rgb(var(--spark-700-rgb));
-  --spark-800-rgb: 34 80 159;
   --spark-800: rgb(var(--spark-800-rgb));
+  --ember-accent: rgb(var(--accent-rgb));
+  --forge-glow: radial-gradient(ellipse, rgb(var(--marker-rgb) / 0.32), transparent 70%);
+  --glow-ember: 0 3px 10px rgb(0 0 0 / 0.12);
+  --glow-spark: 0 3px 10px rgb(var(--spark-500-rgb) / 0.16);
   --medal-gold:   #E0A23B;
   --medal-silver: #BFC6CE;
   --medal-bronze: #C77B45;
@@ -160,18 +156,6 @@
   --radius-xl:   20px;
   --radius-2xl:  28px;
   --radius-full: 9999px;
-
-  /* Elevation — soft shadows; faint inset highlight (kept very low to avoid
-     visible white outlines on dark surfaces, especially when combined with
-     a 1px border on the same element) */
-  --elev-1: 0 1px 2px rgba(0,0,0,0.32);
-  --elev-2: 0 6px 18px rgba(0,0,0,0.42),
-            0 0 0 1px rgba(255,255,255,0.025);
-  --elev-3: 0 18px 40px rgba(0,0,0,0.52),
-            0 0 0 1px rgba(255,255,255,0.035);
-
-  --glow-ember: 0 0 24px rgb(var(--ember-500-rgb) / 0.28);
-  --glow-spark: 0 0 24px rgba(74,141,255,0.22);
 
   /* Motion — intentional, choreographed for loading */
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);

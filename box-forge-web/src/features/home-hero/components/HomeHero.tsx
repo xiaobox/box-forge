@@ -8,6 +8,7 @@ import {
   Compass,
   Film,
   Hammer,
+  Workflow,
   Library,
 } from "lucide-react";
 import { useAuthStore } from "../../auth/store";
@@ -40,11 +41,11 @@ const heroSparks = [
   { left: "80%", top: "70%", delay: "0.9s", dur: "5.7s" },
 ] as const;
 
-/** 副标题轮播的三句工坊金句。count=0 兜底态 index 恒 0 → 天然落回第一句。 */
+/** 副标题轮播的创作提示。count=0 兜底态 index 恒 0 → 天然落回第一句。 */
 const HERO_QUOTES = [
-  "把念头投进炉里，过火成形，落在冷却架上。",
-  "你想要的画面，这座炉子都烧得出来。",
-  "从一句话到一帧画，中间只隔一炉火。",
+  "从一张参考图，展开一组分镜。",
+  "用首帧和尾帧，决定镜头的起点与终点。",
+  "打开喜欢的作品，沿用它的提示词再试一次。",
 ] as const;
 
 /** scroll cue 点击平滑滚到第二屏「工坊动态」；reduced-motion 直接跳。
@@ -61,7 +62,7 @@ function scrollToPulse(e: MouseEvent<HTMLAnchorElement>) {
 
 /** 首页 hero：纯沉浸首屏（2026-06-11 重排 —— 锻造榜移去第二屏，炉门卡片壳退役）。
  *  动态熔炉媒体墙（全员真实作品多列缓慢漂移，HeroMediaWall）满屏打底，
- *  上压 ember 暗色 scrim 保标语可读；内容只剩一组：超大标语 + 金句轮播 + 两枚大 CTA，
+ *  用主题底色保证标语可读；内容只剩一组：超大标语 + 金句轮播 + 两枚大 CTA，
  *  左下一行小型 quicklinks，底部居中 scroll cue 指向下一屏。墙是氛围层不是焦点内容 ——
  *  无署名无导航，真实作品的浏览语义留给第二屏灵感墙和发现页。 */
 export function HomeHero() {
@@ -148,6 +149,12 @@ export function HomeHero() {
         </div>
 
         <nav className="home-quicklinks" aria-label="首屏次级入口">
+          {user?.canvas_enabled && (
+            <Link to="/canvas">
+              <Workflow size={14} strokeWidth={1.75} aria-hidden />
+              打开画布
+            </Link>
+          )}
           {quickLinks.map(({ to, label, Icon, external }) =>
             external ? (
               <a key={to} href={to} target="_blank" rel="noreferrer">

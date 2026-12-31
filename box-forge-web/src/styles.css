@@ -10,6 +10,11 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --font-display: "Helvetica Neue", var(--font-sans);
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
   html {
     font-family: var(--font-sans);
     font-size: 16px;
@@ -159,8 +164,8 @@
   :root {
     --delete-overlay: rgb(0 0 0 / 0.6);
     --delete-panel: rgb(var(--surface-rgb) / 0.98);
-    --delete-panel-border: rgb(var(--ember-500-rgb) / 0.38);
-    --delete-panel-shadow: 0 0 88px -34px rgb(var(--ember-500-rgb) / 0.28), var(--elev-3);
+    --delete-panel-border: rgb(var(--error-rgb) / 0.38);
+    --delete-panel-shadow: 0 0 88px -34px rgb(var(--error-rgb) / 0.28), var(--elev-3);
     --delete-fg: var(--fg);
     --delete-muted: var(--fg-muted);
     --delete-subtle: var(--fg-subtle);
@@ -168,14 +173,14 @@
     --delete-card-border: var(--border-strong);
     --delete-row: rgb(var(--surface-2-rgb) / 0.46);
     --delete-row-border: var(--border);
-    --delete-icon-plate: rgb(var(--ember-500-rgb) / 0.08);
-    --delete-icon-border: rgb(var(--ember-500-rgb) / 0.34);
+    --delete-icon-plate: rgb(var(--error-rgb) / 0.08);
+    --delete-icon-border: rgb(var(--error-rgb) / 0.34);
     --delete-provider-bg: rgb(var(--surface-3-rgb) / 0.55);
     --delete-provider-border: rgb(var(--fg-rgb) / 0.1);
     --delete-glow:
-      radial-gradient(circle, rgb(var(--ember-500-rgb) / 0.14), rgb(var(--ember-500-rgb) / 0.045) 48%, transparent 74%);
+      radial-gradient(circle, rgb(var(--error-rgb) / 0.14), rgb(var(--error-rgb) / 0.045) 48%, transparent 74%);
     --delete-hairline:
-      linear-gradient(to right, transparent, rgb(var(--ember-500-rgb) / 0.22) 30%, rgb(var(--ember-500-rgb) / 0.34) 64%, transparent);
+      linear-gradient(to right, transparent, rgb(var(--error-rgb) / 0.22) 30%, rgb(var(--error-rgb) / 0.34) 64%, transparent);
   }
 
   /* 透明精灵/图片预览时的棋盘格底——两档 surface 交替,双主题自动跟随 token */

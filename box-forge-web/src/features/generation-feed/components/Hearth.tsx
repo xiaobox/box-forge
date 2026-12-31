@@ -48,7 +48,7 @@ export function Hearth({ slots, overflow, limit, pageKinds, onTerminal, onEmptyS
           </span>
           <span>炉在途</span>
           {overflow > 0 && (
-            <span className="rounded-full bg-ember-500 px-1.5 text-[10px] font-semibold text-white">+{overflow}</span>
+            <span className="rounded-full bg-ember-500 px-1.5 text-[10px] font-semibold text-fg-on-ember">+{overflow}</span>
           )}
         </p>
       </div>

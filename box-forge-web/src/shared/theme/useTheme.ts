@@ -1,57 +1,75 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 
 export type ThemePref = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
 const STORAGE_KEY = "box-forge-theme";
+const SYSTEM_QUERY = "(prefers-color-scheme: light)";
+const toolbar = { light: "#FCFCFB", dark: "#161616" };
+// Preserve a choice across login and route changes when storage writes fail.
+let temporaryPref: ThemePref | undefined;
 
-function resolve(pref: ThemePref): ResolvedTheme {
-  if (pref !== "system") return pref;
-  if (typeof window === "undefined") return "dark";
-  return window.matchMedia("(prefers-color-scheme: light)").matches
-    ? "light"
-    : "dark";
+function parsePref(value: string | null): ThemePref {
+  return value === "light" || value === "system" ? value : "dark";
 }
 
 function readPref(): ThemePref {
-  if (typeof window === "undefined") return "dark";
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  return stored === "light" || stored === "system" ? stored : "dark";
+  if (temporaryPref) return temporaryPref;
+  try {
+    return parsePref(window.localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return "dark";
+  }
 }
 
-function applyTheme(pref: ThemePref) {
-  if (typeof document === "undefined") return;
-  const theme = resolve(pref);
-  document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "light" ? "#F7F7F8" : "#09090B");
+function systemTheme(): ResolvedTheme {
+  return window.matchMedia?.(SYSTEM_QUERY).matches ? "light" : "dark";
+}
+
+function subscribeSystem(notify: () => void) {
+  const query = window.matchMedia?.(SYSTEM_QUERY);
+  query?.addEventListener("change", notify);
+  return () => query?.removeEventListener("change", notify);
+}
+
+function ignoreSystem() {
+  return () => {};
 }
 
 export function useTheme() {
-  const [pref, setPrefState] = useState<ThemePref>(readPref);
-  const [resolved, setResolved] = useState<ResolvedTheme>(() => resolve(readPref()));
+  const [pref, setPreference] = useState<ThemePref>(readPref);
+  const system = useSyncExternalStore(
+    pref === "system" ? subscribeSystem : ignoreSystem,
+    systemTheme,
+    () => "dark" as const,
+  );
+  const resolved = pref === "system" ? system : pref;
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = resolved;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", toolbar[resolved]);
+  }, [resolved]);
 
   useEffect(() => {
-    applyTheme(pref);
-    setResolved(resolve(pref));
-    window.localStorage.setItem(STORAGE_KEY, pref);
-  }, [pref]);
-
-  // Track system preference changes when in "system" mode
-  useEffect(() => {
-    if (pref !== "system") return;
-    const mq = window.matchMedia("(prefers-color-scheme: light)");
-    const handler = () => {
-      applyTheme("system");
-      setResolved(resolve("system"));
+    const sync = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+      temporaryPref = undefined;
+      setPreference(parsePref(event.newValue));
     };
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, [pref]);
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
 
-  return {
-    pref,
-    resolved,
-    setPref: (next: ThemePref) => setPrefState(next),
-  };
+  function setPref(next: ThemePref) {
+    setPreference(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+      temporaryPref = undefined;
+    } catch {
+      temporaryPref = next;
+    }
+  }
+
+  return { pref, resolved, setPref };
 }

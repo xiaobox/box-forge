@@ -1,44 +1,22 @@
-/* ════════════════════════════════════════════════════════════════
-   首页 · 炉前 / cinematic（2026-06-11 两屏重排）
-   第一屏 = 纯沉浸 hero（媒体墙满屏 + 超大标语 + 两枚大 CTA + scroll cue，
-   intrinsically dark，不随主题切换）→ 第二屏「工坊动态」（实底：灵感墙 ⅔
-   + 锻造榜 ⅓）→ 页脚
-   token-only：accent tint 走 channel rgb(var(--x-rgb)/N)；hero 永远
-   深底，把 ink/on-ink 集中为局部 token，下方区块走主题 token。
-═══════════════════════════════════════════════════════════════════ */
-
+/* The empty state and the live media wall share the same theme surfaces. */
 .home {
   --home-max: 1440px;
   --home-pad: clamp(20px, 4vw, 56px);
 }
 
-/* —— HERO —————————————————————————————————————————————————————— */
 .home-hero {
-  /* hero 是一块本质深色的电影画面；ink / on-ink 主题无关，集中在此 */
-  --ink: #060608;
-  --on-ink: #FAFAFB;
-  --on-ink-soft: rgb(250 250 251 / 0.72);
-  --on-ink-faint: rgb(250 250 251 / 0.64);
-  --glass: rgb(14 14 16 / 0.66);
-  --glass-hover: rgb(24 24 28 / 0.8);
-  --metal-line: rgb(255 255 255 / 0.22);
-  /* 92vh 减去 AppShell sticky 顶栏(64px,在文档流内)：首屏 = 顶栏 + hero ≈ 92vh，
-     scroll cue 始终落在第一视口内，并露出 ~8vh 的第二屏区头当滚动诱饵。 */
+  --on-ink: var(--fg);
+  --on-ink-soft: var(--fg-muted);
+  --on-ink-faint: var(--fg-subtle);
   --hero-min-h: max(calc(92vh - 64px), 640px);
 
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-height: var(--hero-min-h);
-  background: var(--ink);
-  /* 底部 scrim 把媒体墙在最后 ~30vh 内渐次沉回 ink 实底，
-     hero 以一段安静的深色收口，再交棒给第二屏「工坊动态」的主题实底 */
+  background: var(--bg);
 }
 
-/* —— 动态熔炉媒体墙(hero 背景装饰层)————————————————————————————
-   多列真实作品缓慢垂直漂移:奇偶列反向、各列周期错开(60-120s 档,JS 注入
-   --wall-dur),纯 CSS transform / GPU。墙整体先于标语缓缓淡入(home-rise
-   编排的第 0 拍),hover 炉前即整面暂停。 */
 .home-hero__wall {
   --wall-gap: var(--space-2);
   --wall-fade-in: 1100ms;
@@ -55,18 +33,12 @@
   animation: hero-wall-in var(--wall-fade-in) var(--ease-enter) forwards;
 }
 
-/* 兜底 / 加载态:静态熔炉渐变底 —— 作品不足(新装/空库)或 feed 未回来时,
-   墙退化成这块底色,hero 永不空白(原单图轮播时代的 fallback 渐变收编至此)。 */
 .home-hero__wall--fallback {
   display: block;
   padding-inline: 0;
-  background:
-    radial-gradient(78% 64% at 72% 58%, rgb(var(--ember-500-rgb) / 0.2), transparent 62%),
-    radial-gradient(68% 52% at 86% 24%, rgb(90 15 28 / 0.24), transparent 66%),
-    linear-gradient(90deg, var(--ink) 0%, #1A0B10 56%, #08080A 100%);
+  background: radial-gradient(45% 60% at 73% 46%, var(--surface-2), transparent);
 }
 
-/* 空墙右侧的标识随内容区居中，避免在超宽屏上贴近右缘。 */
 @media (min-width: 1024px) {
   .home-hero__wall--fallback::after {
     content: "";
@@ -77,10 +49,6 @@
     width: min(46vw, 70vh, 640px);
     aspect-ratio: 1;
     background: url("/box-open.svg") center / contain no-repeat;
-  }
-
-  [data-theme="light"] .home-hero__wall--fallback::after {
-    opacity: 0.85;
   }
 }
 
@@ -122,7 +90,7 @@
   margin: 0 0 var(--wall-gap);
   overflow: hidden;
   border-radius: var(--radius-sm);
-  background: rgb(255 255 255 / 0.04);
+  background: var(--surface-2);
 }
 
 .home-hero__wall-item img {
@@ -148,24 +116,21 @@
   .home-hero__wall-track { animation: none; }
 }
 
-/* 多层 scrim（全程不引 var(--bg)：hero 是深画面，淡向主题 bg 在亮色下会糊出灰白脏带）：
-   顶边轻 ink 压暗托住毛玻璃顶栏 · 标语区径向重压（媒体墙比单图轮播更碎更亮，
-   AA 对比靠它兜底）· 左→右文案侧成深黑 · 右缘渐隐收边 · 底部 ~34%（≈30vh）
-   渐次沉回 ink 实底收口（媒体在 hero 末段完全退场，scroll cue / quicklinks
-   坐在安静的深色地面上，再交棒第二屏）· 熔池红光 */
+/* Use the page tone to separate the text from user-supplied artwork. */
 .home-hero__scrim {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgb(6 6 8 / 0.55) 0, rgb(6 6 8 / 0.12) 88px, transparent 168px),
-    radial-gradient(58% 56% at 27% 47%, rgb(4 4 4 / 0.8), rgb(7 7 9 / 0.42) 54%, transparent 76%),
-    linear-gradient(90deg, rgb(4 4 4 / 0.98) 0%, rgb(7 7 9 / 0.9) 32%, rgb(10 10 12 / 0.5) 56%, rgb(6 6 8 / 0.16) 78%, rgb(6 6 8 / 0.08) 100%),
-    linear-gradient(270deg, rgb(6 6 8 / 0.5) 0%, rgb(6 6 8 / 0.14) 7%, transparent 13%),
-    linear-gradient(0deg, var(--ink) 0%, rgb(6 6 8 / 0.88) 9%, rgb(6 6 8 / 0.52) 19%, transparent 34%),
-    radial-gradient(62% 44% at 39% 62%, rgb(var(--ember-500-rgb) / 0.26), transparent 62%),
-    radial-gradient(120% 80% at 64% 76%, rgb(var(--ember-500-rgb) / 0.13), transparent 60%);
+    linear-gradient(90deg, var(--bg) 0%, rgb(var(--bg-rgb) / 0.95) 34%,
+      rgb(var(--bg-rgb) / 0.76) 45%, transparent 70%),
+    linear-gradient(0deg, var(--bg), rgb(var(--bg-rgb) / 0.92) 9%, transparent 32%),
+    linear-gradient(180deg, rgb(var(--bg-rgb) / 0.25), transparent 18%);
+}
+
+.home-hero__wall--fallback ~ .home-hero__scrim {
+  background: none;
 }
 
 .home-hero__sparks {
@@ -198,7 +163,6 @@
   padding-top: clamp(20px, 5vh, 56px);
 }
 
-/* over-line：品牌字标（hero logo —— 允许的彩虹渐变用途之一）+ 黄历 kicker */
 .home-overline {
   display: flex;
   align-items: center;
@@ -214,13 +178,12 @@
   font-size: 17px;
   letter-spacing: 0;
   color: rgb(var(--ember-text-rgb));
-  text-shadow: 0 0 18px rgb(var(--ember-500-rgb) / 0.28);
 }
 
 .home-rule {
   height: 1px;
   width: 42px;
-  background: linear-gradient(90deg, transparent, rgb(250 250 251 / 0.34), transparent);
+  background: var(--border-strong);
 }
 
 .home-almanac {
@@ -233,16 +196,13 @@
 .home-almanac b { color: rgb(var(--ember-text-rgb)); font-weight: 500; }
 .home-almanac i { color: var(--on-ink-faint); font-style: normal; }
 
-/* 锻造榜让位后标语独占整面墙:字号上探(底档 64px = --text-hero 档)。
-   字体走思源宋体 Heavy 子集(Hero Serif SC,仅 8 字形 2.5KB)——重墨宋体的
-   横细竖粗 + 既有金属/ember 渐变 = 铸刻感;黑体 fallback 在子集加载前兜底。 */
 .home-title {
   margin: 0;
-  font-family: "Hero Serif SC", var(--font-display);
+  font-family: "Hero Serif SC", "Songti SC", "Noto Serif CJK SC", "STSong", "SimSun", serif;
   font-weight: 900;
-  font-size: clamp(64px, 9.5vw, 128px);
-  line-height: 1.06;
-  letter-spacing: 0.01em;
+  font-size: clamp(64px, 8.3vw, 116px);
+  line-height: 1.11;
+  letter-spacing: -0.02em;
   color: var(--on-ink);
   opacity: 0;
   animation: home-rise var(--dur-long) var(--ease-enter) 150ms forwards;
@@ -254,34 +214,19 @@
   color: var(--on-ink);
 }
 
-.home-title__cold {
-  background:
-    linear-gradient(180deg, #FFFFFF 0%, #D8D8DE 34%, #9999A2 58%, #F8F8FA 75%, #767681 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow:
-    0 2px 0 rgb(255 255 255 / 0.08),
-    0 12px 32px rgb(0 0 0 / 0.62);
-}
-
 .home-title__hot {
   position: relative;
-  color: rgb(var(--ember-text-rgb));
-  background:
-    radial-gradient(circle at 62% 52%, #FFBEC5 0%, #FF5266 26%, var(--ember-400) 52%, #CC1833 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow:
-    0 0 44px rgb(var(--ember-500-rgb) / 0.5),
-    0 0 12px rgb(var(--ember-500-rgb) / 0.38),
-    0 14px 34px rgb(0 0 0 / 0.65);
-  filter: drop-shadow(0 0 12px rgb(var(--ember-500-rgb) / 0.36));
 }
 
-/* 标题下的英文铭刻行:Cabinet 大字距全大写(零新增字体开销),
-   短 ember 刻线起笔 —— 工坊铭牌语感,与中文宋体标语形成中西对仗。 */
+.home-title__hot::after {
+  content: "";
+  position: absolute;
+  inset: auto 1.02em -0.014em 0.04em;
+  height: 0.055em;
+  border-radius: var(--radius-full);
+  background: var(--marker);
+}
+
 .home-en {
   display: flex;
   align-items: center;
@@ -293,7 +238,6 @@
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--on-ink-soft);
-  text-shadow: 0 1px 12px rgb(0 0 0 / 0.5);
   opacity: 0;
   animation: home-rise var(--dur-long) var(--ease-enter) 230ms forwards;
 }
@@ -303,12 +247,13 @@
   flex: none;
   height: 1px;
   width: 34px;
-  background: linear-gradient(90deg, var(--ember-500), rgb(var(--ember-500-rgb) / 0));
+  background: var(--fg-muted);
 }
 
 .home-sub {
   margin: 20px 0 0;
   max-width: 440px;
+  text-wrap: pretty;
   font-size: 17px;
   line-height: 1.7;
   color: var(--on-ink-soft);
@@ -332,10 +277,6 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* —— 两枚主 CTA（炉门卡片壳退役,纯按钮化）——————————————————————
-   forge / anvil 变体的 hero 语境版:hero 是 ink 画面不随主题,anvil 走
-   深玻璃而非主题 surface;视觉语言与 forge/Button.tsx 变体保持同宗
-   (forge = ember 实底 + glow + heated-edge focus;anvil = 次级金属玻璃)。 */
 .home-ctas {
   display: flex;
   align-items: center;
@@ -353,7 +294,7 @@
   gap: 10px;
   height: 52px;
   padding-inline: 26px 21px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 17px;
@@ -380,53 +321,31 @@
 
 .home-cta--forge {
   color: var(--fg-on-ember);
-  background: linear-gradient(180deg, var(--ember-500), var(--ember-600));
-  border: 1px solid rgb(var(--ember-200-rgb) / 0.55);
-  box-shadow:
-    0 18px 40px -16px rgb(var(--ember-500-rgb) / 0.85),
-    inset 0 1px 0 rgb(255 255 255 / 0.38);
+  background: var(--ember-500);
 }
 
 .home-cta--forge:hover {
   transform: translateY(-2px);
-  background: linear-gradient(180deg, var(--ember-600), var(--ember-700));
-  box-shadow:
-    0 22px 48px -16px rgb(var(--ember-500-rgb) / 0.95),
-    var(--glow-ember),
-    inset 0 1px 0 rgb(255 255 255 / 0.44);
+  background: var(--ember-600);
 }
 
 .home-cta--anvil {
-  color: var(--on-ink);
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.055), transparent 46%),
-    linear-gradient(180deg, var(--glass), rgb(4 4 4 / 0.55));
-  border: 1px solid var(--metal-line);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow:
-    0 14px 30px rgb(0 0 0 / 0.4),
-    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
 }
-
-.home-cta--anvil svg { color: var(--on-ink); }
 
 .home-cta--anvil:hover {
   transform: translateY(-2px);
-  border-color: rgb(var(--fg-rgb) / 0.45);
-  background: var(--glass-hover);
-  box-shadow:
-    0 16px 36px rgb(0 0 0 / 0.5),
-    0 0 26px rgb(var(--fg-rgb) / 0.18);
+  border-color: var(--fg-subtle);
+  background: var(--surface-2);
 }
 
-.home-cta--anvil:focus-visible {
-  box-shadow:
-    0 0 0 2px rgb(var(--fg-rgb) / 0.5),
-    0 14px 30px rgb(0 0 0 / 0.4);
+.home-cta:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
 }
 
-/* —— quicklinks:左下角一行小型文字链接(原玻璃三联横条退役)————— */
 .home-quicklinks {
   display: flex;
   align-items: center;
@@ -456,13 +375,12 @@
   height: 3px;
   margin-right: 10px;
   border-radius: var(--radius-full);
-  background: rgb(250 250 251 / 0.22);
+  background: var(--border-strong);
 }
 
 .home-quicklinks svg {
   flex: none;
   color: rgb(var(--ember-text-rgb));
-  filter: drop-shadow(0 0 8px rgb(var(--ember-500-rgb) / 0.2));
 }
 
 /* —— scroll cue:底部居中,指向第二屏「工坊动态」———————————————— */
@@ -471,7 +389,7 @@
   left: 50%;
   bottom: 18px;
   z-index: 3;
-  transform: translateX(-50%);
+  translate: -50% 0;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -537,9 +455,7 @@
   color: rgb(var(--ember-text-rgb));
 }
 
-.home-pulse__eyebrow svg {
-  filter: drop-shadow(0 0 8px rgb(var(--ember-500-rgb) / 0.45));
-}
+.home-pulse__eyebrow svg { color: var(--ember-accent); }
 
 .home-pulse__title {
   margin: 0;
@@ -581,8 +497,6 @@
   align-items: stretch;
 }
 
-/* 锻造榜从 hero 浮层变成内容区面板:撑满行高与灵感墙底边对齐;
-   实底上没有媒体可透,玻璃浓度收一档、投影收敛(亮色主题不压出黑晕) */
 .home-pulse__board {
   position: relative;
   min-width: 0;
@@ -592,12 +506,6 @@
 .home-pulse__board .lb-panel {
   height: 100%;
   max-width: none;
-  backdrop-filter: blur(10px) saturate(1.15);
-  -webkit-backdrop-filter: blur(10px) saturate(1.15);
-  box-shadow:
-    0 24px 64px -32px rgb(0 0 0 / 0.55),
-    0 0 0 1px rgb(0 0 0 / 0.35),
-    inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
 
 /* 榜单主体吃掉剩余高度(空态居中、列表超长面板内滚),页脚行钉在面板底部 */
@@ -610,6 +518,7 @@
 }
 
 @media (max-width: 1023px) {
+  .home-hero__sparks { display: none; }
   /* < lg:左右改上下堆叠 —— 灵感墙(全宽)在上,锻造榜在下回到自然高度 */
   .home-pulse__grid { grid-template-columns: 1fr; }
   .home-pulse__board { height: auto; }
@@ -639,19 +548,12 @@
 }
 
 @media (max-width: 899px) {
-  /* 小屏标语铺满整宽、墙更碎:整面再压一档 + 标语径向加深,AA 不靠运气 */
   .home-hero__scrim {
     background:
-      linear-gradient(180deg, rgb(6 6 8 / 0.6) 0, rgb(6 6 8 / 0.2) 88px, transparent 168px),
-      linear-gradient(rgb(8 8 10 / 0.4), rgb(8 8 10 / 0.4)),
-      radial-gradient(86% 58% at 42% 40%, rgb(4 4 4 / 0.84), rgb(7 7 9 / 0.5) 56%, transparent 80%),
-      linear-gradient(90deg, rgb(4 4 4 / 0.92) 0%, rgb(7 7 9 / 0.8) 36%, rgb(10 10 12 / 0.46) 64%, rgb(6 6 8 / 0.2) 100%),
-      linear-gradient(0deg, var(--ink) 0%, rgb(6 6 8 / 0.88) 10%, rgb(6 6 8 / 0.56) 20%, transparent 34%),
-      radial-gradient(70% 44% at 44% 66%, rgb(var(--ember-500-rgb) / 0.22), transparent 62%);
+      linear-gradient(0deg, var(--bg), transparent 27%),
+      linear-gradient(90deg, rgb(var(--bg-rgb) / 0.96), rgb(var(--bg-rgb) / 0.84) 78%, rgb(var(--bg-rgb) / 0.68));
   }
-}
 
-@media (max-width: 639px) {
   /* 移动端滚动是本能,cue 让位给左下 quicklinks(同一水平带,避免互相挤压) */
   .home-scroll-cue { display: none; }
 }
@@ -673,86 +575,21 @@
   /* 两枚 CTA 均分整行,触控面更大 */
   .home-cta {
     flex: 1 1 0;
+    white-space: nowrap;
+    gap: 6px;
     justify-content: center;
     height: 48px;
-    padding-inline: 14px;
+    padding-inline: 10px;
     font-size: 16px;
   }
-  .home-quicklinks { margin-top: 24px; }
+  .home-quicklinks { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; }
+  .home-quicklinks a + a::before { display: none; }
+  .home-sub { font-size: 16px; }
 }
 
-/* —— 明亮主题 hero：保留电影感（媒体墙真实作品打底），但整体走亮 ——
-   用白/灰/透明的轻纱 scrim 替代深色压暗，作品透出成明亮拼贴；标语冷字翻深铁灰、
-   文字 token 转深色，anvil CTA 走浅玻璃 → 读成「明亮的电影炉前」而非深场。
-   刻意走「轻纱 + 局部不透明托文字」而非整片淡向 var(--bg)（避免历史灰白脏带）。
-   dark 主题零改动（基础 .home-hero 规则即 dark 值）。 */
-[data-theme="light"] .home-hero {
-  --ink: #F1F1F3; /* 浅色底（墙稀疏时是亮画布，替代 dark 纯黑） */
-  --on-ink: #17171A; /* hero 内文字转深 */
-  --on-ink-soft: rgb(23 23 26 / 0.74);
-  --on-ink-faint: rgb(23 23 26 / 0.68);
-  --glass: rgb(255 255 255 / 0.66); /* anvil CTA 浅玻璃 */
-  --glass-hover: rgb(255 255 255 / 0.82);
-  --metal-line: rgb(55 55 65 / 0.3);
-}
-
-[data-theme="light"] .home-hero__wall--fallback {
-  background:
-    radial-gradient(80% 64% at 72% 56%, rgb(var(--ember-500-rgb) / 0.12), transparent 64%),
-    radial-gradient(64% 50% at 84% 22%, rgb(195 195 208 / 0.28), transparent 66%),
-    linear-gradient(90deg, var(--ink) 0%, #F8F8FA 56%, #E8E8EB 100%);
-}
-
-/* 浅纱 scrim：左侧给标语一层浅色纱保 AA，右侧渐透让作品透出，底部沉回浅 ink */
-[data-theme="light"] .home-hero__scrim {
-  background:
-    linear-gradient(180deg, rgb(241 241 243 / 0.5) 0, rgb(241 241 243 / 0.1) 88px, transparent 168px),
-    radial-gradient(58% 56% at 27% 47%, rgb(250 250 251 / 0.82), rgb(244 244 246 / 0.4) 54%, transparent 76%),
-    linear-gradient(90deg, rgb(250 250 251 / 0.92) 0%, rgb(247 247 249 / 0.78) 32%, rgb(242 242 245 / 0.4) 56%, rgb(241 241 243 / 0.12) 78%, transparent 100%),
-    linear-gradient(0deg, var(--ink) 0%, rgb(241 241 243 / 0.86) 9%, rgb(241 241 243 / 0.48) 19%, transparent 34%),
-    radial-gradient(62% 44% at 39% 62%, rgb(var(--ember-500-rgb) / 0.1), transparent 62%);
-}
-
-/* 冷字翻深铁灰（浅底高对比）；热字 ember 收一档防刺眼 */
-[data-theme="light"] .home-title__cold {
-  background: linear-gradient(180deg, #45454A 0%, #232327 38%, #151519 64%, #333338 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  text-shadow:
-    0 1px 0 rgb(255 255 255 / 0.4),
-    0 8px 22px rgb(0 0 0 / 0.18);
-}
-
-[data-theme="light"] .home-title__hot {
-  background: radial-gradient(circle at 62% 52%, #E72D44 0%, #D91F35 30%, var(--ember-500) 56%, #960E22 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  text-shadow:
-    0 0 26px rgb(var(--ember-500-rgb) / 0.18),
-    0 8px 22px rgb(var(--ember-700-rgb) / 0.12);
-  filter: drop-shadow(0 0 8px rgb(var(--ember-500-rgb) / 0.26));
-}
-
-/* anvil CTA 浅玻璃版（深玻璃在浅底会突兀） */
-[data-theme="light"] .home-cta--anvil {
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.5), transparent 46%),
-    linear-gradient(180deg, var(--glass), rgb(255 255 255 / 0.5));
-  box-shadow:
-    0 10px 24px rgb(0 0 0 / 0.14),
-    inset 0 1px 0 rgb(255 255 255 / 0.6);
-}
-
-@media (max-width: 899px) {
-  [data-theme="light"] .home-hero__scrim {
-    background:
-      linear-gradient(180deg, rgb(241 241 243 / 0.56) 0, rgb(241 241 243 / 0.18) 88px, transparent 168px),
-      linear-gradient(rgb(247 247 249 / 0.34), rgb(247 247 249 / 0.34)),
-      radial-gradient(86% 58% at 42% 40%, rgb(250 250 251 / 0.86), rgb(244 244 246 / 0.5) 56%, transparent 80%),
-      linear-gradient(90deg, rgb(250 250 251 / 0.9) 0%, rgb(247 247 249 / 0.74) 36%, rgb(242 242 245 / 0.4) 64%, rgb(241 241 243 / 0.16) 100%),
-      linear-gradient(0deg, var(--ink) 0%, rgb(241 241 243 / 0.86) 10%, rgb(241 241 243 / 0.54) 20%, transparent 34%),
-      radial-gradient(70% 44% at 44% 66%, rgb(var(--ember-500-rgb) / 0.1), transparent 62%);
-  }
+@media (max-width: 369px) {
+  .home-en { letter-spacing: 0.12em; }
+  .home-en::before { display: none; }
 }
 
 /* 灵感墙轮换:每格新图错峰淡入(旧图在底层做 crossfade)。错峰由 inline animation-delay 控制。 */

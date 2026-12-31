@@ -307,12 +307,12 @@ export const DiscoverCard = memo(function DiscoverCard({
         )}
 
       {item.category === "digital_human" ? (
-        <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-ember-500/30 bg-bg/45 px-2 py-0.5 text-2xs font-medium text-ember-300 shadow-elev-1 backdrop-blur-md transition-opacity duration-instant group-hover:bg-ember-500/15">
+        <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/65 px-2 py-0.5 text-2xs font-medium text-white shadow-elev-1 backdrop-blur-md transition-opacity duration-instant">
           <UserRound size={10} strokeWidth={2} />
           数字人
         </span>
       ) : isVideo ? (
-        <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-spark-500/30 bg-bg/45 px-2 py-0.5 text-2xs font-medium text-spark-300 shadow-elev-1 backdrop-blur-md transition-opacity duration-instant group-hover:bg-spark-500/15">
+        <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/65 px-2 py-0.5 text-2xs font-medium text-white shadow-elev-1 backdrop-blur-md transition-opacity duration-instant">
           <Play size={10} fill="currentColor" strokeWidth={0} />
           视频
         </span>

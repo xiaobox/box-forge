@@ -6,7 +6,7 @@
 
 /* ── Pattern A: Forge shimmer skeleton ────────────────────────
    Use: Library grid placeholders (small thumbs).
-   Warm ember tint (not cold grey) — 1.5s sweep.
+   Neutral shimmer — 1.5s sweep.
 ─────────────────────────────────────────────────────────────── */
 @keyframes forge-shimmer {
   0%   { background-position: -200% 0; }
@@ -17,7 +17,7 @@
   background: linear-gradient(
     110deg,
     var(--surface-2) 30%,
-    rgb(var(--ember-500-rgb) / 0.08) 50%,
+    rgb(var(--fg-rgb) / 0.05) 50%,
     var(--surface-2) 70%
   );
   background-size: 200% 100%;
@@ -242,7 +242,7 @@
 }
 
 /* ── Pattern: Ember flash — celebratory micro-moment ──────────
-   One-shot warm ember sweep when a participant lands in place
+   One-shot sweep when a participant lands in place
    (e.g. a reference image arriving in its slot). ~700ms.
    The "已点火" beat in the forge motif — 纯 ember 光晕,不占
    iridescent 预算(第 3 处 iridescent 是下方 .forge-celebrate)。

@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Film, Hammer, Image as ImageIcon, Library, LogIn } from "lucide-react";
+import { ArrowRight, Film, Hammer, Image as ImageIcon, Workflow, LogIn } from "lucide-react";
 import { devLogin, feishuLogin, getAuthConfig, type AuthConfig } from "../api";
 import { useAuthStore } from "../store";
 import { Button, Input, Tag } from "../../../shared/components/forge";
-import { EmberSparks } from "../../../shared/loading";
+import { ThemeToggle } from "../../../shared/theme";
 
 const capabilities: Array<{ icon: typeof Hammer; title: string; body: string }> = [
   { icon: ImageIcon, title: "图片生成", body: "写下描述，或用参考图探索不同风格" },
   { icon: Film, title: "视频生成", body: "从文字或画面出发，设计镜头运动" },
-  { icon: Library, title: "我的作品", body: "按类型和模型查找作品，复用生成参数" },
+  { icon: Workflow, title: "创作画布", body: "连接脚本与分镜，只重做改过的部分" },
 ];
 
 export function LoginPage() {
@@ -56,39 +56,15 @@ export function LoginPage() {
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-bg text-fg">
-      {/* Atmospheric backdrop layers */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          backgroundImage:
-            "radial-gradient(ellipse 70% 60% at 22% 32%, rgb(var(--ember-500-rgb)/0.18), transparent 65%), radial-gradient(ellipse 55% 55% at 78% 78%, rgb(var(--ember-700-rgb) / 0.12), transparent 70%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-50 anvil-grain"
-        style={{ backgroundColor: "transparent" }}
-      />
-      <EmberSparks count={6} className="z-0" />
+      <div className="absolute right-4 top-4 z-20 sm:right-8 sm:top-6">
+        <ThemeToggle />
+      </div>
 
-      <div className="relative z-10 mx-auto grid min-h-screen max-w-[1240px] grid-cols-1 items-center gap-8 px-6 py-10 sm:gap-10 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20 lg:px-12">
+      <div className="relative z-10 mx-auto grid min-h-screen max-w-[1240px] grid-cols-1 items-center gap-8 px-5 pb-10 pt-20 sm:gap-10 sm:px-8 sm:pb-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20 lg:px-12">
         {/* Left column — brand panel */}
         <section className="relative">
           <div className="flex items-center gap-3">
-            <span className="relative inline-flex">
-              <img
-                src="/logo-mark.svg"
-                alt=""
-                width={56}
-                height={56}
-                className="h-14 w-14 drop-shadow-[0_0_30px_rgb(var(--ember-500-rgb)/0.45)]"
-              />
-              <span
-                aria-hidden
-                className="absolute -inset-3 -z-10 rounded-full bg-ember-500/20 blur-2xl"
-              />
-            </span>
+            <img src="/logo-mark.svg" alt="" width={48} height={48} className="h-12 w-12" />
             <span className="font-display text-lg font-bold tracking-tight text-fg">
               box-forge
             </span>
@@ -98,18 +74,13 @@ export function LoginPage() {
             className="mt-10 font-display font-extrabold leading-[1.04] tracking-[-0.02em]"
             style={{ fontSize: "clamp(48px, 6vw, 88px)" }}
           >
-            <span className="block text-fg">走进你的</span>
-            <span
-              className="block bg-clip-text text-transparent"
-              style={{ backgroundImage: "var(--forge-glow)" }}
-            >
-              锻造工坊
-            </span>
+            <span className="block text-fg">你的 AI</span>
+            <span className="block text-fg-muted">设计工作台</span>
           </h1>
 
           <p className="mt-6 max-w-[520px] text-base leading-relaxed text-fg-muted sm:text-lg">
-            在 box-forge，用文字和参考图创作图片、视频，也能为角色配音。
-            <span className="text-fg">随时回到作品库，从上一次的创意继续。</span>
+            用一段文字或一张参考图，设计画面、制作视频、为角色配音。
+            <span className="text-fg">把满意的流程存成模版，和团队一起复用。</span>
           </p>
 
           {/* Capability strip */}
@@ -117,7 +88,7 @@ export function LoginPage() {
             {capabilities.map(({ icon: Icon, title, body }) => (
               <li
                 key={title}
-                className="group relative overflow-hidden rounded-xl bg-surface/40 p-4 shadow-elev-1 backdrop-blur-md transition-colors duration-medium ease-move hover:bg-surface/70"
+                className="group relative overflow-hidden rounded-xl border border-border bg-surface p-4 transition-colors duration-medium ease-move hover:bg-surface-2"
               >
                 <Icon
                   size={20}
@@ -135,13 +106,7 @@ export function LoginPage() {
 
         {/* Right column — login card */}
         <section className="relative">
-          <div className="relative overflow-hidden rounded-2xl bg-surface/85 p-8 shadow-elev-3 backdrop-blur-md sm:p-10">
-            {/* Decorative ember rim on top edge — slim and centered */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-ember-500/40 to-transparent"
-            />
-
+          <div className="relative overflow-hidden rounded-2xl bg-surface p-6 shadow-elev-3 sm:p-10">
             <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-fg-subtle">
               登录
             </p>
@@ -227,8 +192,8 @@ export function LoginPage() {
                       size="md"
                       className="w-full justify-center"
                       onClick={handleDevLogin}
+                      iconLeft={<Hammer size={16} strokeWidth={1.75} />}
                     >
-                      <Hammer size={14} strokeWidth={1.75} />
                       Dev Login
                     </Button>
                   </div>

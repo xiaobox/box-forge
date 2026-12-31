@@ -2,12 +2,12 @@ import type { ProjectColor } from "../lib/types";
 
 /** 预设色板（ADR-6）——色键映 swatch hex。取自 接口约定，对比度已过 AA。 */
 export const PROJECT_COLORS: Record<ProjectColor, string> = {
-  ember: "#D91F35",
-  spark: "#4A8DFF",
-  success: "#4CAF6A",
-  warning: "#FFB454",
-  error: "#D9786C",
-  iris: "#FF5BC2",
+  ember: "#53554D",
+  spark: "#42668C",
+  success: "#376B55",
+  warning: "#8B6225",
+  error: "#954951",
+  iris: "#655C82",
 };
 
 export const PROJECT_COLOR_KEYS = [

@@ -1,5 +1,5 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Heart, LayoutDashboard, LogOut, Settings, ShieldCheck, User as UserIcon } from "lucide-react";
+import { Heart, LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, User as UserIcon } from "lucide-react";
 import { Suspense } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { canAccessAdmin } from "../../features/admin/adminNav";
@@ -62,33 +62,59 @@ export function AppShell() {
   return (
     <div className="min-h-screen bg-bg text-fg">
       <header className="sticky top-0 z-40 h-16 bg-bg/70 shadow-header-hairline backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-[2160px] items-center justify-between gap-6 px-4 sm:px-8 xl:px-12">
-          {/* Brand */}
-          <NavLink
-            to="/"
-            className="group flex items-center gap-2.5 text-fg transition-opacity duration-instant"
-            aria-label="box-forge home"
-          >
-            <span className="relative inline-flex h-8 w-8 items-center justify-center">
-              <img
-                src="/logo-mark.svg"
-                alt=""
-                width={32}
-                height={32}
-                className="h-8 w-8 transition-transform duration-medium ease-enter group-hover:rotate-[-6deg]"
-              />
-              <span
-                aria-hidden
-                className="absolute inset-0 -z-10 rounded-full bg-ember-500/0 blur-xl transition-colors duration-medium group-hover:bg-ember-500/30"
-              />
-            </span>
-            <span className="font-display text-base font-bold tracking-tight">
-              box-forge
-            </span>
-          </NavLink>
+        <div className="mx-auto flex h-full max-w-[2160px] items-center justify-between gap-1 px-4 max-[350px]:px-2 sm:gap-2 sm:px-8 xl:gap-6 xl:px-12">
+          <div className="flex shrink-0 items-center gap-1">
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  aria-label="打开导航"
+                  className="grid size-8 place-items-center rounded-full text-fg-muted hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ember-500 md:hidden"
+                >
+                  <Menu size={18} aria-hidden />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="start"
+                  sideOffset={8}
+                  className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-52 overflow-y-auto rounded-lg border border-border bg-surface p-1.5 shadow-elev-3"
+                >
+                  {navItems.map(({ to, label, end }) => (
+                    <DropdownMenu.Item key={to} asChild>
+                      <NavLink
+                        to={to}
+                        end={end}
+                        className="block rounded-md px-3 py-2.5 text-sm text-fg-muted outline-none focus:bg-surface-2 aria-[current=page]:bg-surface-3 aria-[current=page]:text-fg"
+                      >
+                        {label}
+                      </NavLink>
+                    </DropdownMenu.Item>
+                  ))}
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
+            <NavLink
+              to="/"
+              className="group flex shrink-0 items-center gap-2.5 text-fg transition-opacity duration-instant"
+              aria-label="box-forge home"
+            >
+              <span className="relative inline-flex h-8 w-8 items-center justify-center">
+                <img
+                  src="/logo-mark.svg"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 transition-transform duration-medium ease-enter group-hover:rotate-[-6deg]"
+                />
+              </span>
+              <span className="hidden font-display text-base font-bold tracking-tight min-[440px]:max-md:block lg:block">
+                box-forge
+              </span>
+            </NavLink>
+          </div>
 
           {/* Center nav */}
-          <nav className="hidden items-center gap-1 md:flex">
+          <nav className="hidden min-w-0 items-center overflow-x-auto whitespace-nowrap md:flex lg:gap-1">
             {navItems.map(({ to, label, end }) => (
               <NavLink
                 key={to}
@@ -96,30 +122,20 @@ export function AppShell() {
                 end={end}
                 className={({ isActive }) =>
                   [
-                    "relative rounded-md px-3.5 py-1.5 text-sm transition-colors duration-instant",
+                    "relative shrink-0 rounded-md px-2 py-1.5 text-sm xl:px-3.5 transition-colors duration-instant",
                     isActive
-                      ? "text-fg"
+                      ? "bg-surface-3/80 font-medium text-fg"
                       : "text-fg-muted hover:text-fg",
                   ].join(" ")
                 }
               >
-                {({ isActive }) => (
-                  <>
-                    {label}
-                    {isActive && (
-                      <span
-                        aria-hidden
-                        className="absolute inset-x-3 -bottom-[10px] h-px bg-gradient-to-r from-transparent via-ember-500 to-transparent"
-                      />
-                    )}
-                  </>
-                )}
+                {label}
               </NavLink>
             ))}
           </nav>
 
           {/* Right cluster */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <ThemeToggle />
 
             {user && <InFlightTasksIndicator />}
@@ -130,7 +146,7 @@ export function AppShell() {
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button
-                    className="group flex h-9 items-center gap-2 rounded-full pr-3 pl-1 text-sm text-fg-muted transition-colors duration-instant hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-500/40 data-[state=open]:bg-surface-2"
+                    className="group flex h-9 items-center gap-2 rounded-full px-1 text-sm xl:pr-3 text-fg-muted transition-colors duration-instant hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-500/40 data-[state=open]:bg-surface-2"
                     aria-label="账户菜单"
                   >
                     {user.avatar_url ? (
@@ -141,11 +157,11 @@ export function AppShell() {
                         className="h-7 w-7 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ember-500 text-xs font-semibold text-fg-on-ember font-display">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold text-fg font-display">
                         {initials}
                       </span>
                     )}
-                    <span className="hidden max-w-[120px] truncate font-medium text-fg sm:block">
+                    <span className="hidden max-w-[120px] truncate font-medium text-fg xl:block">
                       {user.name}
                     </span>
                   </button>
@@ -165,7 +181,7 @@ export function AppShell() {
                           className="h-10 w-10 rounded-full object-cover"
                         />
                       ) : (
-                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ember-500 text-sm font-semibold text-fg-on-ember font-display">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-3 text-sm font-semibold text-fg font-display">
                           {initials}
                         </span>
                       )}

@@ -1,11 +1,11 @@
 {
   "name": "box-forge",
   "short_name": "box-forge",
-  "description": "AIGC 创作工坊 · 锻造资产 · 实验创意 · 沉淀作品",
+  "description": "AI 设计与创作工作台 · 画布、图片、视频与配音",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090B",
-  "theme_color": "#09090B",
+  "background_color": "#161616",
+  "theme_color": "#161616",
   "icons": [
     { "src": "/logo-mark.svg",       "sizes": "any",     "type": "image/svg+xml", "purpose": "any" },
     { "src": "/icon-192.png",        "sizes": "192x192", "type": "image/png" },

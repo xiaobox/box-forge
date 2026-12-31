@@ -361,10 +361,5 @@
     "no-restricted-syntax": {
       "count": 7
     }
-  },
-  "src/shared/theme/useTheme.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
   }
 }

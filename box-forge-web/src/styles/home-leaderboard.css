@@ -1,12 +1,10 @@
-/* 首页 Hero 右侧「锻造榜」：游戏赛季榜 / forge arena HUD。
-   不用位图贴片，全部用 CSS 金属、炉火、扫光与段位卡构成。 */
+/* Homepage ranking uses the same surfaces as the inspiration wall. */
 .lb-panel {
-  --lb-fg: #FAFAFB;
-  --lb-fg-muted: #C3C3CA;
-  --lb-fg-subtle: #A1A1AA;
-  --lb-ink: rgba(8, 8, 10, 0.9);
-  --lb-plate: rgba(37, 37, 41, 0.72);
-  --lb-line: rgba(255, 255, 255, 0.13);
+  --lb-fg: var(--fg);
+  --lb-fg-muted: var(--fg-muted);
+  --lb-fg-subtle: var(--fg-subtle);
+  --lb-plate: var(--surface-2);
+  --lb-line: var(--border);
 
   position: relative;
   display: flex;
@@ -16,44 +14,11 @@
   padding: clamp(18px, 2vw, 24px);
   border-radius: var(--radius-xl);
   color: var(--lb-fg);
-  background:
-    radial-gradient(88% 62% at 50% 0%, rgb(var(--ember-500-rgb) / 0.18), transparent 66%),
-    linear-gradient(155deg, rgba(34, 30, 34, 0.96), var(--lb-ink) 56%, rgba(5, 5, 6, 0.96));
-  border: 1px solid rgb(var(--ember-300-rgb) / 0.24);
-  box-shadow:
-    0 34px 88px -28px rgba(0, 0, 0, 0.88),
-    0 0 0 1px rgba(0, 0, 0, 0.56),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(25px) saturate(1.35);
-  -webkit-backdrop-filter: blur(25px) saturate(1.35);
+  background: var(--surface);
+  border: 1px solid var(--lb-line);
   overflow: hidden;
   isolation: isolate;
   animation: lb-panel-enter 520ms var(--ease-enter) both;
-}
-
-.lb-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, transparent 0 31px, rgba(255, 255, 255, 0.04) 32px, transparent 33px),
-    linear-gradient(0deg, transparent 0 31px, rgba(255, 255, 255, 0.026) 32px, transparent 33px),
-    radial-gradient(circle at 80% 18%, rgb(var(--ember-300-rgb) / 0.18), transparent 30%);
-  background-size: 64px 64px, 64px 64px, auto;
-  opacity: 0.42;
-  pointer-events: none;
-  z-index: -2;
-}
-
-.lb-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0 18px auto;
-  height: 2px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(90deg, transparent, rgb(var(--ember-300-rgb) / 0.95), transparent);
-  box-shadow: 0 0 18px rgb(var(--ember-500-rgb) / 0.58);
-  pointer-events: none;
 }
 
 .lb-panel__head {
@@ -84,11 +49,7 @@
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.12em;
-  color: var(--ember-300);
-}
-
-.lb-panel__eyebrow svg {
-  filter: drop-shadow(0 0 8px rgb(var(--ember-500-rgb) / 0.6));
+  color: var(--lb-fg);
 }
 
 .lb-panel__identity {
@@ -107,13 +68,7 @@
   height: 34px;
   border-radius: var(--radius-sm);
   color: var(--fg-on-ember);
-  background:
-    radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.15), transparent 32%),
-    linear-gradient(180deg, var(--ember-500), var(--ember-500) 76%, var(--ember-600));
-  box-shadow:
-    0 12px 30px -16px rgb(var(--ember-500-rgb) / 0.95),
-    0 0 0 1px rgba(255, 255, 255, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  background: var(--ember-500);
 }
 
 .lb-panel__title {
@@ -124,7 +79,6 @@
   line-height: 0.96;
   letter-spacing: 0;
   color: var(--lb-fg);
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
 }
 
 .lb-panel__subtitle {
@@ -143,11 +97,8 @@
   gap: 2px;
   padding: 4px;
   border-radius: var(--radius-md);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035)),
-    rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  background: var(--lb-plate);
+  border: 1px solid var(--lb-line);
 }
 
 .lb-seg__btn {
@@ -172,11 +123,7 @@
 
 .lb-seg__btn.is-active {
   color: var(--fg-on-ember);
-  background: linear-gradient(180deg, var(--ember-500), var(--ember-500) 72%, var(--ember-600));
-  box-shadow:
-    0 0 0 1px rgb(var(--ember-300-rgb) / 0.24),
-    0 8px 18px -9px rgb(var(--ember-500-rgb) / 0.95),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  background: var(--ember-500);
 }
 
 .lb-list {
@@ -194,19 +141,9 @@
   min-height: 42px;
   padding: 9px 12px;
   border-radius: var(--radius-sm);
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.06), rgb(var(--ember-500-rgb) / 0.06) 55%, rgba(0, 0, 0, 0.22)),
-    rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--lb-plate);
+  border: 1px solid var(--lb-line);
   overflow: hidden;
-}
-
-.lb-panel__foot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(118deg, transparent 0 72%, rgb(var(--ember-500-rgb) / 0.28) 72% 73%, transparent 73%);
-  pointer-events: none;
 }
 
 .lb-panel__foot span,
@@ -226,20 +163,18 @@
 
 .lb-panel__foot span svg {
   flex: none;
-  color: var(--ember-300);
+  color: var(--lb-fg);
 }
 
 .lb-panel__foot a {
   flex: none;
-  color: var(--ember-300);
+  color: var(--lb-fg);
   font-size: 13px;
   font-weight: 800;
   text-decoration: none;
 }
 
-.lb-panel__foot a:hover {
-  text-shadow: 0 0 12px rgb(var(--ember-500-rgb) / 0.62);
-}
+.lb-panel__foot a:hover { text-decoration: underline; }
 
 .lb-podium {
   position: relative;
@@ -256,10 +191,8 @@
   inset: auto 8px 0;
   height: 48px;
   border-radius: var(--radius-lg);
-  background:
-    linear-gradient(180deg, rgb(var(--ember-300-rgb) / 0.1), rgba(0, 0, 0, 0.28)),
-    linear-gradient(90deg, transparent, rgb(var(--ember-500-rgb) / 0.16), transparent);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--lb-plate);
+  border: 1px solid var(--lb-line);
   transform: perspective(300px) rotateX(58deg);
   transform-origin: bottom;
   pointer-events: none;
@@ -271,9 +204,7 @@
   min-width: 36px;
   height: 5px;
   border-radius: var(--radius-full);
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035)),
-    rgba(0, 0, 0, 0.24);
+  background: var(--surface-3);
   overflow: hidden;
 }
 
@@ -290,8 +221,7 @@
   height: 100%;
   min-width: 6px;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--ember-700), var(--ember-300));
-  box-shadow: 0 0 12px rgb(var(--ember-500-rgb) / 0.55);
+  background: var(--ember-500);
 }
 
 .lb-bar__fill::after {
@@ -310,7 +240,7 @@
 }
 
 .lb-bar--champion .lb-bar__fill {
-  background: linear-gradient(90deg, var(--ember-500), var(--ember-200));
+  background: var(--ember-500);
 }
 
 .lb-bar--runner {
@@ -331,11 +261,6 @@
   font-weight: 800;
   font-size: 12px;
   color: #25180a;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.36);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.58),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.36),
-    0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 .lb-medal--gold {
@@ -351,11 +276,9 @@
 }
 
 .lb-medal--plain {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--lb-plate);
   color: var(--lb-fg-subtle);
   font-weight: 700;
-  text-shadow: none;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.11);
 }
 
 .lb-avatar {
@@ -394,9 +317,6 @@
   background:
     radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.28), transparent 28%),
     linear-gradient(150deg, hsl(var(--lb-hue, 28) 66% 53%), hsl(var(--lb-hue, 28) 58% 30%));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.3);
 }
 
 .lb-champion,
@@ -416,14 +336,8 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 30px 16px 14px;
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgb(var(--ember-300-rgb) / 0.22), transparent 48%),
-    linear-gradient(155deg, rgba(73, 20, 30, 0.88), rgba(18, 13, 16, 0.82));
-  border: 1px solid rgb(var(--ember-300-rgb) / 0.64);
-  box-shadow:
-    0 20px 42px -22px rgb(var(--ember-500-rgb) / 0.95),
-    0 0 24px -14px rgb(var(--ember-300-rgb) / 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.095), var(--surface-2) 75%);
+  border: 1px solid var(--lb-line);
 }
 
 .lb-champion::before,
@@ -442,7 +356,7 @@
   position: absolute;
   inset: 8px;
   border-radius: calc(var(--radius-lg) - 6px);
-  border: 1px solid rgb(var(--ember-300-rgb) / 0.16);
+  border: 1px solid var(--lb-line);
   pointer-events: none;
 }
 
@@ -466,15 +380,14 @@
   margin-top: 0;
 }
 
-/* 榜首火焰皇冠：头像正上方，金色 + 炉火 glow + 轻浮动 */
+/* 榜首皇冠 */
 .lb-diadem {
   position: absolute;
   top: -20px;
   left: 50%;
   z-index: 3;
   transform: translateX(-50%);
-  color: var(--ember-300);
-  filter: drop-shadow(0 0 9px rgb(var(--ember-500-rgb) / 0.85)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55));
+  color: var(--ember-accent);
   animation: lb-diadem-float 3.2s var(--ease-move) infinite;
 }
 
@@ -491,12 +404,9 @@
 .lb-champion__avatar::before {
   content: "";
   position: absolute;
-  inset: -9px;
+  inset: -3px;
   border-radius: var(--radius-full);
-  background:
-    conic-gradient(from 40deg, transparent, rgb(var(--ember-300-rgb) / 0.95), transparent 35%, rgba(255, 255, 255, 0.6), transparent 72%);
-  filter: blur(0.1px);
-  animation: lb-avatar-orbit 6s linear infinite;
+  background: var(--ember-accent);
   z-index: -1;
 }
 
@@ -504,9 +414,6 @@
   width: 68px;
   height: 68px;
   font-size: 27px;
-  box-shadow:
-    0 0 0 2px rgb(var(--ember-300-rgb) / 0.85),
-    0 0 26px rgb(var(--ember-500-rgb) / 0.55);
 }
 
 .lb-nameplate {
@@ -552,7 +459,7 @@
 }
 
 .lb-nameplate__meta svg {
-  color: var(--ember-300);
+  color: var(--lb-fg);
 }
 
 .lb-champion__meter {
@@ -567,7 +474,6 @@
   padding: 0 8px;
   border-radius: var(--radius-sm);
   background: transparent;
-  box-shadow: none;
 }
 
 .lb-champion__count {
@@ -579,8 +485,7 @@
   font-weight: 800;
   font-size: clamp(25px, 2.4vw, 30px);
   line-height: 0.95;
-  color: var(--ember-300);
-  text-shadow: 0 0 22px rgb(var(--ember-500-rgb) / 0.5);
+  color: var(--ember-accent);
 }
 
 .lb-champion__unit {
@@ -590,7 +495,7 @@
   color: var(--lb-fg-muted);
 }
 
-/* 稀疏榜（≤2 人）的横向榜首横幅：复用冠军卡的金属/炉火/光环语言，横排撑住首屏。 */
+/* 不足三人时显示横向榜首。 */
 .lb-banner {
   position: relative;
   display: flex;
@@ -599,14 +504,8 @@
   padding: clamp(23px, 2.4vw, 28px) clamp(16px, 2vw, 22px) clamp(15px, 1.9vw, 20px);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background:
-    radial-gradient(130% 130% at 14% 0%, rgb(var(--ember-300-rgb) / 0.2), transparent 52%),
-    linear-gradient(135deg, rgba(73, 20, 30, 0.9), rgba(18, 13, 16, 0.84));
-  border: 1px solid rgb(var(--ember-300-rgb) / 0.55);
-  box-shadow:
-    0 22px 46px -24px rgb(var(--ember-500-rgb) / 0.9),
-    0 0 26px -16px rgb(var(--ember-300-rgb) / 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.095), var(--surface-2) 75%);
+  border: 1px solid var(--lb-line);
 }
 
 .lb-banner::before {
@@ -630,7 +529,7 @@
   position: absolute;
   inset: -8px;
   border-radius: var(--radius-full);
-  background: conic-gradient(from 40deg, transparent, rgb(var(--ember-300-rgb) / 0.95), transparent 35%, rgba(255, 255, 255, 0.6), transparent 72%);
+  background: var(--ember-accent);
   animation: lb-avatar-orbit 6s linear infinite;
   z-index: -1;
 }
@@ -639,9 +538,6 @@
   width: 60px;
   height: 60px;
   font-size: 24px;
-  box-shadow:
-    0 0 0 2px rgb(var(--ember-300-rgb) / 0.85),
-    0 0 26px rgb(var(--ember-500-rgb) / 0.55);
 }
 
 .lb-banner__body {
@@ -696,25 +592,8 @@
   justify-content: flex-end;
   gap: 9px;
   padding: 15px 13px 14px;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)),
-    rgba(13, 13, 15, 0.55);
+  background: var(--lb-plate);
   border: 1px solid var(--lb-line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
-}
-
-.lb-runner--left {
-  background:
-    radial-gradient(120% 72% at 30% 0%, rgba(226, 231, 242, 0.13), transparent 58%),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)),
-    rgba(13, 13, 15, 0.55);
-}
-
-.lb-runner--right {
-  background:
-    radial-gradient(120% 72% at 70% 0%, rgba(199, 123, 69, 0.2), transparent 58%),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03)),
-    rgba(13, 13, 15, 0.55);
 }
 
 .lb-runner__rank {
@@ -734,25 +613,6 @@
   justify-content: center;
   gap: 10px;
   text-align: center;
-}
-
-.lb-runner .lb-avatar {
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.2),
-    0 12px 20px -14px rgba(0, 0, 0, 0.8);
-}
-
-/* 亚季军头像金属环呼应奖牌名次：2 名银、3 名铜 */
-.lb-runner--left .lb-avatar {
-  box-shadow:
-    0 0 0 2px var(--medal-silver),
-    0 0 16px -2px rgba(220, 225, 235, 0.5);
-}
-
-.lb-runner--right .lb-avatar {
-  box-shadow:
-    0 0 0 2px var(--medal-bronze),
-    0 0 16px -2px rgba(199, 123, 69, 0.55);
 }
 
 .lb-runner__name {
@@ -794,13 +654,13 @@
 }
 
 .lb-tail:hover {
-  color: var(--ember-300);
+  color: var(--lb-fg);
 }
 
 .lb-tail__rule {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  background: var(--lb-line);
 }
 
 .lb-tail__text {
@@ -814,7 +674,7 @@
 }
 
 .lb-tail__text svg {
-  color: var(--ember-300);
+  color: var(--lb-fg);
 }
 
 .lb-row {
@@ -826,9 +686,7 @@
   min-height: 38px;
   padding: 5px 10px;
   border-radius: var(--radius-sm);
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
-    rgba(0, 0, 0, 0.16);
+  background: var(--lb-plate);
   border: 1px solid transparent;
   opacity: 0;
   transform: translateX(10px);
@@ -848,9 +706,7 @@
 .lb-row:nth-child(7) { animation-delay: 320ms; }
 
 .lb-row:hover {
-  background:
-    linear-gradient(90deg, rgb(var(--ember-500-rgb) / 0.14), rgba(255, 255, 255, 0.035)),
-    rgba(0, 0, 0, 0.18);
+  background: var(--surface-3);
   border-color: rgb(var(--ember-500-rgb) / 0.28);
   transform: translateX(2px);
 }
@@ -863,9 +719,8 @@
   width: 9px;
   height: 9px;
   border-radius: var(--radius-full);
-  background: radial-gradient(circle, rgb(var(--ember-300-rgb) / 0.95), rgb(var(--ember-500-rgb) / 0.2) 58%, transparent 68%);
+  background: var(--ember-accent);
   transform: translateY(-50%);
-  box-shadow: 0 0 10px rgb(var(--ember-500-rgb) / 0.5);
   z-index: 1;
 }
 
@@ -887,16 +742,10 @@
 
 .lb-row.is-me,
 .lb-champion.is-me,
-.lb-runner.is-me {
-  box-shadow:
-    inset 0 0 0 1px var(--ember-500),
-    0 0 18px -7px rgb(var(--ember-500-rgb) / 0.85);
-}
+.lb-runner.is-me { border-color: var(--ember-accent); }
 
 .lb-row.is-me {
-  background:
-    linear-gradient(90deg, rgb(var(--ember-500-rgb) / 0.16), rgba(255, 255, 255, 0.035)),
-    rgba(0, 0, 0, 0.18);
+  background: var(--surface-3);
 }
 
 .lb-me {
@@ -906,13 +755,13 @@
   margin-top: 1px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--lb-plate);
   border: 1px solid var(--lb-line);
 }
 
 .lb-me__label {
   font-weight: 800;
-  color: var(--ember-300);
+  color: var(--lb-fg);
   font-size: 12px;
   letter-spacing: 0.04em;
 }
@@ -941,7 +790,7 @@
 
 .lb-me__cta,
 .lb-empty__cta {
-  color: var(--ember-300);
+  color: var(--lb-fg);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -949,9 +798,7 @@
 }
 
 .lb-me__cta:hover,
-.lb-empty__cta:hover {
-  text-shadow: 0 0 12px rgb(var(--ember-500-rgb) / 0.62);
-}
+.lb-empty__cta:hover { text-decoration: underline; }
 
 .lb-empty {
   display: flex;
@@ -976,7 +823,7 @@
 }
 
 .lb-panel .skeleton-forge {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: var(--surface-2);
 }
 
 .lb-skeleton__champion {

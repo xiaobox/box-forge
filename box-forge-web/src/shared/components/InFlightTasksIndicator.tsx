@@ -159,7 +159,7 @@ export function InFlightTasksIndicator() {
           className="relative flex h-9 w-9 items-center justify-center rounded-full text-fg-muted transition-colors duration-instant hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember-500/40 data-[state=open]:bg-surface-2 data-[state=open]:text-fg"
         >
           <Flame size={18} strokeWidth={1.75} className="text-ember-text" />
-          <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ember-500 px-1 text-[10px] font-semibold leading-none text-white shadow-[0_0_0_2px_var(--bg)]">
+          <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ember-500 px-1 text-[10px] font-semibold leading-none text-fg-on-ember shadow-[0_0_0_2px_var(--bg)]">
             {inFlight.length > 9 ? "9+" : inFlight.length}
           </span>
         </button>

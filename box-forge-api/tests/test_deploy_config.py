@@ -107,6 +107,9 @@ def test_portable_configuration_reaches_api_and_worker(filename: str) -> None:
         if service not in services:
             continue
         env = services[service]["environment"]
+        assert env["BOX_FORGE_MAX_IN_FLIGHT_GENERATIONS_PER_USER"] == (
+            "${BOX_FORGE_MAX_IN_FLIGHT_GENERATIONS_PER_USER:-3}"
+        )
         for suffix in (
             "OPENAI_BASE_URL",
             "OPENAI_API_KEY",

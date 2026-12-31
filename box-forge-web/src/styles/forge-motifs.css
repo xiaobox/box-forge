@@ -3,7 +3,7 @@
    Usage budgets are strict — see 接口约定 "Forge Motif" section.
 ───────────────────────────────────────────────────────────── */
 
-/* ── 1. Ember spark — small drifting red dots ─────────────
+/* ── 1. Ember spark — small drifting highlights ─────────────
    Budget: home hero (≤8), T2V ring (≤5), celebration burst (~12)
    NOT for: text-dense pages, card/table interiors, modals/toasts
 ─────────────────────────────────────────────────────────────── */
@@ -18,8 +18,8 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: radial-gradient(var(--ember-300), var(--ember-500) 60%, transparent);
-  box-shadow: 0 0 6px var(--ember-500);
+  background: var(--ember-accent);
+  box-shadow: 0 0 4px rgb(var(--accent-rgb) / 0.12);
   pointer-events: none;
   animation: ember-rise var(--ember-duration, 4s) ease-out infinite;
   animation-delay: var(--ember-delay, 0s);

@@ -47,7 +47,7 @@ export function ProjectIcon({
   return (
     <span
       aria-hidden
-      className={`flex ${s.box} ${s.rounded} shrink-0 items-center justify-center font-bold text-fg-on-ember ${s.text} ${className}`}
+      className={`flex ${s.box} ${s.rounded} shrink-0 items-center justify-center font-bold text-white ${s.text} ${className}`}
       style={{ backgroundColor: swatchHex(color) }}
     >
       {initial}

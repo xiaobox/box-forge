@@ -508,7 +508,7 @@ const AssetCardImpl = ({
 
         {/* Always-visible kind badge — top-left */}
         {isDigitalHuman ? (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-ember-500/30 bg-bg/45 px-2 py-0.5 text-2xs font-medium text-ember-300 backdrop-blur-md transition-colors duration-instant group-hover:bg-ember-500/15">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/65 px-2 py-0.5 text-2xs font-medium text-white backdrop-blur-md transition-colors duration-instant">
             <UserRound size={10} strokeWidth={2} />
             数字人
           </span>
@@ -518,14 +518,7 @@ const AssetCardImpl = ({
             文本
           </span>
         ) : (
-          <span
-            className={
-              "pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-medium uppercase tracking-wider backdrop-blur-md " +
-              (isVideo || isAudio
-                ? "border-spark-500/30 bg-spark-500/15 text-spark-300"
-                : "border-ember-500/30 bg-ember-500/15 text-ember-300")
-            }
-          >
+          <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-medium uppercase tracking-wider backdrop-blur-md border-white/20 bg-black/65 text-white">
             {kindLabel}
           </span>
         )}
@@ -597,7 +590,7 @@ const AssetCardImpl = ({
         {/* ×N 集合角标:静态展示「这是一摞 N 张」。hover 时信息面板从底部升起、
             其「点击查看」CTA 也在右下,会和角标撞 → hover 时让角标淡出让位。 */}
         {stacked && (
-          <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full border border-ember-500/40 bg-ember-500/15 px-2 py-0.5 text-[10px] font-semibold tabular text-ember-300 shadow-elev-1 backdrop-blur-md transition-opacity duration-instant group-hover:opacity-0">
+          <span className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/65 px-2 py-0.5 text-[10px] font-semibold tabular text-white shadow-elev-1 backdrop-blur-md transition-opacity duration-instant group-hover:opacity-0">
             <Layers size={11} strokeWidth={2} />
             ×{stackCount}
           </span>

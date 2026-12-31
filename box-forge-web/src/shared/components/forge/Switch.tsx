@@ -58,10 +58,10 @@ export function Switch({
     >
       <span
         className={cx(
-          "inline-block transform rounded-full bg-[rgb(var(--switch-knob-rgb))] shadow-elev-1 transition-transform duration-short ease-move",
+          "inline-block transform rounded-full shadow-elev-1 transition-transform duration-short ease-move",
           knob,
           shift,
-          // 红色轨道(开/部分)对比足够无需描边；灰轨道(关)给 knob 一道细 ring 提升浅色面上的可见性。
+          checked || indeterminate ? "bg-fg-on-ember" : "bg-[rgb(var(--switch-knob-rgb))]",
           checked || indeterminate ? "" : "ring-1 ring-fg/[0.10]",
         )}
       />

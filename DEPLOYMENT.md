@@ -1,12 +1,12 @@
 # box-forge 部署与配置
 
-[返回项目首页](README.md) · [English quick start](README.en.md#quick-start) · [接入生成模型](#接入生成模型) · [生产部署](#生产部署) · [运行测试](#运行测试)
+[返回项目首页](README.md) · [English](DEPLOYMENT.en.md) · [创作手册](GUIDE.md) · [模型目录](MODELS.md) · [画布与团队](#画布与团队配置) · [接入生成模型](#接入生成模型) · [生产部署](#生产部署) · [运行测试](#运行测试)
 
 ## 本地运行
 
 下文针对[默认工作台](README.md#启动默认工作台)。[《日落号》演示](README.md#复现上面的分镜演示)通过独立的 [Compose 文件](examples/compose.yml)启动，使用 5174 和 9010 端口以及独立的数据卷。演示环境只使用本机提供的脚本和插画，不读取默认工作台的模型配置。
 
-首次安装按默认工作台的命令启动即可。无需准备 `.env`。本地配置使用开发登录和公开的演示凭据，仅供可信本机使用。切勿通过隧道或反向代理公开开发环境。
+从仓库根目录运行 `docker compose up -d --build`。打开 [localhost:5173](http://localhost:5173)，保留默认身份并选择 Dev Login。无需准备 `.env`。本地配置使用开发登录和公开的演示凭据，仅供可信本机使用。切勿通过隧道或反向代理公开开发环境。
 
 首次启动前确认 5173、8000、5432、6379、9000 和 9001 端口可用。
 
@@ -27,6 +27,34 @@ Compose 启动 PostgreSQL 16（含 pgvector）、Redis 7、RustFS、API、worker
 - **容器正常运行却看不到模型。** 使用预填的 `ou_demo_artist` 演示身份登录。其他用户需要获得团队权限。内置模拟模型在 Vite 开发模式且 `VITE_SHOW_MOCK_MODELS=true` 时可见。
 - **切换服务后一直显示之前的模型。** 修改根目录的 `.env` 后执行 `docker compose up -d` 让服务读取新配置。如果还修改了源码，请加上 `--build`。重新加载网页。
 - **需要更换端口。** 修改 [docker-compose.yml](docker-compose.yml) 里 `127.0.0.1:宿主机端口:容器端口` 的中间一项。更换 S3 端口时同步调整 `BOX_FORGE_S3_PUBLIC_ENDPOINT_URL`。容器间继续使用服务名和容器端口。
+
+## 画布与团队配置
+
+两份主 Compose 共用以下设置。默认本机开发账号是系统管理员。正式部署可先用系统管理员登录，在「管理中心」建立团队和项目，分配成员，开放对应模型，再到「功能管理」为团队或个人开启画布。用户刷新页面后，在右上角确认身份。
+
+| 环境变量 | Compose 默认值 | 调整时要注意什么 |
+| --- | --- | --- |
+| `BOX_FORGE_CANVAS_ENABLED` | `true` | 关闭时隐藏画布，相关接口返回 404。脱离 Compose 直接运行后端时默认关闭 |
+| `BOX_FORGE_CANVAS_OPEN_TO_ALL` | `false` | 打开后所有已登录用户都能使用画布。调用具体模型仍受模型权限限制 |
+| `BOX_FORGE_CANVAS_MAX_NODES` | `200` | 单张画布的节点上限，可配置 1–1000。降低前先检查已有画布和模版 |
+| `BOX_FORGE_CANVAS_SWEEP_INTERVAL_SECONDS` | `60` | 运行状态的兜底扫描间隔，可配置 10–3600 秒 |
+| `BOX_FORGE_CANVAS_BUILTIN_EXAMPLES_SYNC_ENABLED` | `false` | 有内置内容时由 API 同步到数据库和存储。公开版的《日落号》由独立的示例 Compose 提供 |
+| `BOX_FORGE_MAX_IN_FLIGHT_GENERATIONS_PER_USER` | `3` | 同一用户排队中和运行中的任务共用名额。普通提交超限可能返回 409，画布会等名额 |
+
+**访问范围**　模型权限控制成员可用哪些模型。功能管理控制能否进入画布。项目负责归类。项目名、团队名和私人收藏夹不会让公开作品变成私密作品。查看[管理中心操作](GUIDE.md#管理中心)与[内容可见范围](GUIDE.md#发现与收藏)。
+
+**工具箱**　默认色键提取不需要 AI 服务。要用复杂背景去背，先准备与 rembg 兼容的 `isnet-general-use` 模型文件。开发环境将 `BOX_FORGE_MATTING_MODEL_PATH` 指向存放模型的目录（默认 `./models`），再设 `BOX_FORGE_SPRITE_MATTING_ENABLED=true` 并执行 `docker compose up -d --build`。生产环境使用 `BOX_FORGE_DATA_ROOT` 下的 `models/u2net`。目录挂载为只读，请事先放好文件。语音试听样本也需自行配置。
+
+### 本地排错清单
+
+| 现象 | 从哪里查起 |
+| --- | --- |
+| Dev Login 失败 | 确认打开了正确的端口，检查 `migrate` 是否正常结束和 `api` 是否健康。切勿为解决正式登录问题而开启开发登录 |
+| 已经登录，找不到画布 | 检查总开关、成员和二级团队授权、管理员身份，再刷新页面。默认栈没有《日落号》模版 |
+| 一直在排队 | 检查 `docker compose logs --tail=100 worker redis`，确认队列地址、worker 和并发名额 |
+| 上传能成功，浏览器却看不到图 | 核对 S3 公开端点、桶的 CORS、浏览器来源与签名有效期。服务容器里的存储名称不能直接当浏览器地址 |
+| 网关在宿主机可用，生成失败 | 分别确认 API 与 worker 的网络、鉴权、代理、路径前缀、返回格式和模型名。注意容器内的 `localhost` |
+| 看不到配音或数字人 | 默认模拟服务只提供图片、视频和文本。接入对应服务后还需授权模型，重新加载模型目录 |
 
 ## 接入生成模型
 
@@ -54,6 +82,8 @@ BOX_FORGE_OPENAI_IMAGE_MODELS=paint
 ### UCloud 与可灵
 
 UCloud 可与兼容网关同时使用。填写 `BOX_FORGE_UCLOUD_API_KEY`，按需覆盖 `BOX_FORGE_UCLOUD_BASE_URL` 和 `BOX_FORGE_UCLOUD_PROXY`。密钥留空时不注册 UCloud 模型。视频、语音、参考图编辑及其他专用接口继续使用已有适配器。数字人直连可灵，需填写 `BOX_FORGE_KLING_ACCESS_KEY` 和 `BOX_FORGE_KLING_SECRET_KEY`。UCloud 监控和费用日报默认关闭。
+
+使用 UCloud 生成但不希望自动打标和向量搜索发出额外请求时，请在配置密钥前设 `BOX_FORGE_DISCOVERY_PROVIDER=disabled`。如需避免所有真实推理费用，保留本地模拟配置并让所有外部模型密钥和网关地址留空。
 
 ## 打标和语义搜索
 
@@ -90,9 +120,25 @@ docker compose -f docker-compose.prod-cloud.yml --env-file .env.prod config --qu
 
 配置文件中的 `CHANGE_ME` 等均为示例，部署前务必更换。在独立数据库上验证迁移并做好备份。AI 去背需要额外依赖与自备的模型文件。默认的纯色背景提取不依赖这些文件。语音试听素材需自行准备。生产配置默认不载入演示画布。
 
+### 第一次启动与验收
+
+确认 DNS、80/443 端口、数据库备份、对象存储和飞书回调地址已经准备好。飞书回调使用前端的 `https://你的域名/callback`。`BOX_FORGE_FEISHU_ALLOWED_TENANT_KEYS` 可限制登录组织。`BOX_FORGE_ADMIN_FEISHU_OPEN_IDS` 中的账号每次登录都会获得系统管理员权限，请只保留必要的引导账号。修改前确保还有管理员可以登录。
+
+```bash
+docker compose -f docker-compose.prod-cloud.yml --env-file .env.prod up -d --build
+docker compose -f docker-compose.prod-cloud.yml --env-file .env.prod ps -a
+```
+
+- 确认 `migrate` 和 `web-assets` 正常退出，`api`、`api2`、`worker`、`web` 已启动。Caddy 提供 HTTPS、静态资源与 API 代理。通过站点的 `/health` 检查入口。
+- 使用正式登录，确认管理员和普通成员看到正确的模型与画布入口。可先用本地贴纸示例检查工具箱，验证上传和预览，无需付费推理。
+- 升级前备份 PostgreSQL 与对象存储，记录镜像或 Git 版本。在副本上验证迁移和恢复，保留与数据库版本匹配的旧镜像。更新前给运行中的长任务留出完成时间。
+- 监控配置包含 Prometheus、Grafana、Loki、Promtail、Node Exporter 和 cAdvisor。UCloud 监控与费用报告使用单独凭据，默认停用。排错时先移除令牌、签名 URL、用户素材与个人信息再共享日志。
+
 ## 调用 API
 
-服务启动后可以通过 [Swagger UI](http://localhost:5173/docs) 或 [OpenAPI 文件](box-forge-api/openapi.json) 查看请求参数。要把生成任务接入自己的工具，可以在「设置 → API Tokens」创建个人访问令牌，按需授权。执行下方示例需要 `models:read`、`generation:create`、`generation:read` 和 `asset:download`。令牌只显示一次，请妥善保存。
+使用默认演示环境时，在项目根目录运行 `python3 examples/first_image.py` 即可生成并下载图片。详见[可执行示例和权限说明](API.md)。
+
+服务启动后可以通过 [Swagger UI](http://localhost:5173/docs) 或 [OpenAPI 文件](box-forge-api/openapi.json) 查看请求参数。要把生成任务接入自己的工具，可以在「设置 → API Tokens」创建个人访问令牌，选择名称与有效期。执行下方示例需要 `models:read`、`generation:create`、`generation:read` 和 `asset:download`。令牌只显示一次，请妥善保存。
 
 1. 带上 `Authorization: Bearer <token>` 请求 `GET /api/v1/models`，选择当前账号可用的模型和参数。
 2. 向 `POST /api/v1/generations` 提交生成任务。下方请求体仅适用于启用模拟图片模型的本地实例。
@@ -102,7 +148,7 @@ docker compose -f docker-compose.prod-cloud.yml --env-file .env.prod config --qu
 {
   "kind": "text_to_image",
   "model_id": "mock/image",
-  "prompt": "一只打开的红色盒子",
+  "prompt": "石墨灰方盒，盒盖悬起，里面透出浅黄绿色的光",
   "params": { "n": 1 }
 }
 ```

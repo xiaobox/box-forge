@@ -74,7 +74,7 @@ export function NotificationBell() {
           {unreadCount > 0 && (
             <span
               data-testid="notification-unread-badge"
-              className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ember-500 px-1 text-[10px] font-semibold text-white"
+              className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-ember-500 px-1 text-[10px] font-semibold text-fg-on-ember"
             >
               {badgeText}
             </span>
@@ -86,7 +86,7 @@ export function NotificationBell() {
         <Popover.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-[360px] overflow-hidden rounded-lg bg-surface p-1.5 shadow-elev-3"
+          className="z-50 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-lg bg-surface p-1.5 shadow-elev-3"
         >
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className="text-2xs font-semibold uppercase tracking-[0.12em] text-fg-subtle">
